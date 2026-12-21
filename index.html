@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.O.O.K. Saliksik · Action Research Maker</title>
+<meta name="claude:search" content="P.O.O.K. Saliksik is a fill-in tool, an initiative of Pook Integrated School's principal, for DepEd teachers and school leaders in any school, district or division writing an action research proposal or a completed action research. Teachers type only the content into labeled fields and the page builds the formatted paper beside it: title page, approval sheet, anti-plagiarism declaration, numbered sections, work plan and cost tables, references and signature blocks. The finished paper is printed or saved as a Word file, then signed. Also called Research One-Encode, an action research template, research generator or BERF format maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1726);--card:light-dark(#fff,#12223a);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#53647a,#9fb2c8);--line:light-dark(#d6e2ec,#24385a);--sky:#4fb3e8;--skyd:light-dark(#2a8fc7,#4fb3e8);--org:#ff7a1a;--band:light-dark(#4fb3e8,#0f2f4f);--bandink:light-dark(#10223a,#e6eef7);--field:light-dark(#f7fafc,#0e1c31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ff{font-family:Outfit,Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-type="proposal">
+
+<style>
+.band{background:var(--band);color:var(--bandink);padding:22px 20px 18px}
+.band .in{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
+.band h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-weight:700}
+.band p{margin:6px 0 0;max-width:60ch;font-size:16px}
+.band p.by{margin:8px 0 0;font-weight:600;font-size:16px}
+.band p.mean{font-size:15px;margin-top:10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:light-dark(#ffffff66,#ffffff14);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;padding:10px 16px;border-radius:9px;font-weight:600;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:0;border-radius:11px;padding:10px 18px;min-height:44px;font-weight:600;cursor:pointer;background:light-dark(#ffffffcc,#ffffff1f)}
+.btn.pri{background:var(--org);color:#1a0d00}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:9px;background:light-dark(#eaf2f8,#1b3050)}
+.btn.del{background:none;color:var(--mute);padding:6px 10px;min-height:36px}
+.status{width:100%;font-size:14px;margin-top:2px}
+.status b{font-weight:600}
+</style>
+<header class="band">
+ <div class="in">
+  <div>
+   <h1>P.O.O.K. Saliksik</h1>
+   <p class="by">An initiative of Mr. Joray M. Ignacio, Principal III, Pook Integrated School</p>
+   <p class="mean"><i>Pook</i> means place, <i>saliksik</i> means research: a place for research. P.O.O.K. also stands for the four steps of action research: <b>Problem, Option, Outcome, Knowledge</b>.</p>
+   <p><b>Action research, encode once.</b> For any school, district or division. Type or paste only your research content. The paper, approval sheet and signature blocks are formatted for you. Encode, print, sign.</p>
+  </div>
+  <div class="acts">
+   <div class="seg" role="group" aria-label="Kind of research">
+    <button type="button" id="mProp" data-act="mode" data-v="proposal" aria-pressed="true">Proposal</button>
+    <button type="button" id="mComp" data-act="mode" data-v="completed" aria-pressed="false">Completed</button>
+   </div>
+   <button type="button" class="btn pri" data-act="print">Print</button>
+   <button type="button" class="btn" data-act="word">Word file</button>
+   <button type="button" class="btn" data-act="backup">Save backup</button>
+   <button type="button" class="btn" data-act="open">Open backup</button>
+   <input type="file" id="openFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+ </div>
+</header>
+
+<style>
+.wrap{max-width:1500px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,560px) minmax(0,1fr)}.pvcol{position:sticky;top:0;max-height:100vh;overflow:auto;padding-top:4px}}
+nav.steps{display:flex;gap:8px;padding:2px 0 10px}
+nav.steps a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px 18px 8px;margin:0 0 18px}
+legend{font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:21px;padding:0 6px}
+.f{margin:0 0 16px}
+.f>label,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.f small,.hint{display:block;color:var(--mute);font-size:13.5px;margin:-2px 0 6px;line-height:1.45}
+input[type=text],input:not([type]),select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);min-height:44px}
+textarea{resize:vertical;line-height:1.5}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 10px 4px;margin-bottom:10px;background:var(--field)}
+.item .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
+.item input{background:var(--card)}
+.item .g{display:grid;gap:8px;margin-bottom:8px}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.g4{grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,1fr)}
+@media(max-width:520px){.g2,.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.amt{font-size:14px;color:var(--mute);margin:0 0 8px}
+.tot{font-weight:600;margin:4px 0 14px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.chk input{width:22px;height:22px}
+.logos{display:flex;flex-wrap:wrap;gap:14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .pic{width:56px;height:56px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;font-size:12px;color:var(--mute);overflow:hidden;background:var(--field)}
+.logo .pic img{max-width:100%;max-height:100%}
+[data-only=completed]{display:none}
+body[data-type=completed] [data-only=completed]{display:block}
+body[data-type=completed] [data-only=proposal]{display:none}
+.heads summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.heads .hrow{margin:0 0 10px}
+.heads .hrow label{font-size:13.5px;color:var(--mute);display:block;margin-bottom:3px}
+.samplenote{font-size:13.5px;color:var(--mute);margin:-4px 0 14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+</style>
+
+<style>
+.head{background:var(--card);border-bottom:1px solid var(--line)}
+.head .in{max-width:1500px;margin:0 auto;padding:22px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px 36px}
+
+.head blockquote{margin:0;font-family:Outfit,Inter,sans-serif;font-size:clamp(22px,2.6vw,30px);line-height:1.2;font-weight:600}
+.head blockquote em{font-style:normal;color:var(--org)}
+.head .who{margin:12px 0 0;color:var(--mute);font-size:15px}
+.head .who b{color:var(--ink)}
+.head .msg .nums{margin:4px 0 16px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;align-content:start}
+.nums div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.nums b{display:block;font-family:Outfit,Inter,sans-serif;font-size:28px;line-height:1.1}
+.nums span{font-size:13.5px;color:var(--mute)}
+.nums .big{grid-column:1/-1;background:var(--sky);border-color:var(--sky);color:#10223a}
+.nums .big span{color:#10223a}
+.head details{border-top:1px solid var(--line);padding-top:6px}
+.head summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.head .msg{max-width:780px}
+.head .msg h3{font-size:18px;margin:4px 0 6px;break-after:avoid}
+.head .msg p{margin:0 0 12px;break-inside:avoid}
+</style>
+<section class="head" aria-label="A message on action research">
+ <div class="in">
+  <div>
+   <blockquote>“Problems in a school get solved when teachers look closely at their own learners, <em>try something, and check whether it worked.</em>”</blockquote>
+   <p class="who"><b>Joray M. Ignacio</b> · Principal III, Pook Integrated School · 26 years in the education sector</p>
+  </div>
+  <details id="headMsg">
+   <summary>Read his message on action research</summary>
+   <div class="msg">
+    <h3>About me</h3>
+    <p>I am Joray M. Ignacio, Principal III of Pook Integrated School, and I have worked in education for 26 years. Over those years I have seen that a school’s problems are rarely fixed by one memo or one new program. They get fixed when teachers look closely at their own learners, try something, and check whether it worked.</p>
+    <p>That is all action research asks of us. A teacher notices a problem in class, plans an intervention, tries it, and gathers evidence on whether it helped. I support it because it starts with our own learners and our own classrooms.</p>
+    <h3>My school</h3>
+    <p>Pook Integrated School has 478 learners in its elementary and secondary levels. They are served by 15 elementary teachers, 5 secondary teachers, 2 MSB teachers, 2 non-teaching personnel, a PSB clerk and 2 utility personnel.</p>
+  <div class="nums" aria-label="School profile">
+   <div class="big"><b>478</b><span>learners served</span></div>
+   <div><b>15</b><span>elementary teachers</span></div>
+   <div><b>5</b><span>secondary teachers</span></div>
+   <div><b>2</b><span>MSB teachers</span></div>
+   <div><b>2</b><span>non-teaching personnel</span></div>
+   <div><b>1</b><span>PSB clerk</span></div>
+   <div><b>2</b><span>utility personnel</span></div>
+  </div>
+    <h3>Why this page</h3>
+    <p>I want every teacher to be able to finish a research, not only those who are good with formatting. This page takes care of the layout, the approval sheet and the signature blocks, so your time goes to the parts that need your judgment: the problem, the intervention and the results.</p>
+    <p>If there is a problem in your class that keeps coming back, write it down. That is where your research starts.</p>
+    <p><b>JORAY M. IGNACIO</b><br>Principal III, Pook Integrated School</p>
+   </div>
+  </details>
+ </div>
+</section>
+<main class="wrap">
+<div class="formcol">
+ <nav class="steps scroll" aria-label="Sections">
+  <a href="#s-school">1 School &amp; signatories</a><a href="#s-details">2 Research details</a><a href="#s-content">3 Content</a><a href="#s-tables">4 Plan, costs &amp; references</a><a href="#s-preview">Preview</a>
+ </nav>
+ <div class="acts" style="margin-bottom:14px">
+  <button type="button" class="btn sm" data-act="sample">Fill with a sample</button>
+  <button type="button" class="btn sm" id="newBtn" data-act="new">Start a new research</button>
+  <button type="button" class="btn sm" id="wipeBtn" data-act="wipe">Erase everything from this device</button>
+ </div>
+ <p class="samplenote">Nothing you type is sent to or saved on any server. Your work stays only in this browser on this device, so it costs nothing to store. On a shared computer, press <b>Erase everything from this device</b> when you are done.</p>
+ <p class="samplenote" id="sampleNote" hidden>Sample content is showing. Replace it with your own, or press Start a new research.</p>
+
+ <fieldset id="s-school">
+  <legend>1 · School &amp; signatories</legend>
+  <p class="hint">Set this once. It is remembered on this computer and used on every research you make. A division or district research coordinator can fill this in once, press <b>Save setup for teachers</b>, and give that file to every teacher, who opens it with <b>Open backup</b>.</p>
+  <div class="row2">
+   <div class="f"><label for="h-region">Region</label><input id="h-region" data-k="hdr.region" list="regions" placeholder="Choose or type"><datalist id="regions"></datalist></div>
+   <div class="f"><label for="h-division">Division</label><input id="h-division" data-k="hdr.division" placeholder="e.g. Schools Division of Aklan"></div>
+  </div>
+  <div class="row2">
+   <div class="f"><label for="h-district">District</label><input id="h-district" data-k="hdr.district" placeholder="Leave empty to omit"></div>
+   <div class="f"><label for="h-sid">School ID</label><input id="h-sid" data-k="hdr.sid" placeholder="Leave empty to omit"></div>
+  </div>
+  <div class="f"><label for="h-school">School</label><input id="h-school" data-k="hdr.school" placeholder="e.g. Pook Integrated School"></div>
+  <div class="f"><label for="h-address">School address</label><input id="h-address" data-k="hdr.address" placeholder="Barangay, municipality, province"></div>
+  <div class="f"><span class="lbl">Letterhead logos (optional)</span>
+   <div class="logos">
+    <div class="logo"><div class="pic" id="picL">Left</div><div><button type="button" class="btn sm" data-act="logo" data-v="logoL">Upload left logo</button> <button type="button" class="btn del" data-act="unlogo" data-v="logoL">Remove</button></div></div>
+    <div class="logo"><div class="pic" id="picR">Right</div><div><button type="button" class="btn sm" data-act="logo" data-v="logoR">Upload right logo</button> <button type="button" class="btn del" data-act="unlogo" data-v="logoR">Remove</button></div></div>
+   </div>
+   <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+   <small style="margin-top:6px">Logos appear on the printed copy. Word files show the letterhead text only.</small>
+  </div>
+  <div class="f"><span class="lbl">Signatories on the approval sheet</span>
+   <small>The researchers sign as “Prepared by”. Add the people who note, recommend and approve, in signing order.</small>
+   <div id="sigList"></div>
+   <button type="button" class="btn sm" data-act="add" data-v="sig">Add a signatory</button>
+  </div>
+  <div class="row2">
+   <div class="f"><label for="f-paper">Paper size</label><select id="f-paper" data-k="fmt.paper"><option value="folio">Long / Folio (8.5 × 13 in)</option><option value="a4">A4</option><option value="letter">Short / Letter (8.5 × 11 in)</option><option value="legal">Legal (8.5 × 14 in)</option></select></div>
+   <div class="f"><label for="f-font">Font</label><select id="f-font" data-k="fmt.font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option></select></div>
+  </div>
+  <div class="row2">
+   <div class="f"><label for="f-size">Font size</label><select id="f-size" data-k="fmt.size"><option value="11">11 pt</option><option value="12">12 pt</option></select></div>
+   <div class="f"><label for="f-sp">Line spacing</label><select id="f-sp" data-k="fmt.sp"><option value="1">Single</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">Double</option></select></div>
+  </div>
+  <div class="row2">
+   <div class="f"><label for="f-marg">Margins</label><select id="f-marg" data-k="fmt.marg"><option value="bind">1.5 in left for binding, 1 in others</option><option value="even">1 in all sides</option></select></div>
+   <div class="f"><label for="f-num">Section numbering</label><select id="f-num" data-k="fmt.num"><option value="roman">I, II, III</option><option value="arabic">1, 2, 3</option><option value="none">No numbers</option></select></div>
+  </div>
+  <div class="f"><label for="h-submit">Submitted to (title page)</label><input id="h-submit" data-k="hdr.submit" placeholder="e.g. Schools Division Research Committee"></div>
+  <label class="chk"><input type="checkbox" id="f-decl" data-k="fmt.decl"> Include the Declaration of Anti-Plagiarism and Absence of Conflict of Interest</label>
+  <details class="f heads"><summary>Section headings <span style="font-weight:400;color:var(--mute)">(change these if your division uses other names)</span></summary>
+   <div id="headList"></div>
+   <button type="button" class="btn sm" data-act="resethead">Restore the DepEd Order No. 16, s. 2017 headings</button>
+  </details>
+  <div class="acts" style="margin:6px 0 14px"><button type="button" class="btn sm" data-act="setup">Save setup for teachers</button></div>
+ </fieldset>
+
+ <fieldset id="s-details">
+  <legend>2 · Research details</legend>
+  <div class="f"><label for="r-title">Research title</label><small>Printed in capital letters for you.</small><textarea id="r-title" data-k="title" rows="2"></textarea></div>
+  <div class="f"><span class="lbl">Researcher(s)</span>
+   <div id="resList"></div>
+   <button type="button" class="btn sm" data-act="add" data-v="res">Add a co-researcher</button>
+  </div>
+  <div class="f"><label for="r-theme">Research theme (Basic Education Research Agenda)</label>
+   <input id="r-theme" data-k="theme" list="themes" placeholder="Choose or type"><datalist id="themes"></datalist></div>
+  <div class="row2">
+   <div class="f"><label for="r-sy">School year</label><input id="r-sy" data-k="sy"></div>
+   <div class="f"><label for="r-date">Date on title page</label><input id="r-date" data-k="date"></div>
+  </div>
+ </fieldset>
+
+ <fieldset id="s-content">
+  <legend>3 · Content</legend>
+  <p class="hint">Press Enter to start a new paragraph. Start a line with a dash (-) for a bullet. Paste a table straight from Excel or Word and it prints as a bordered table.</p>
+  <div data-only="completed">
+   <div class="f"><label for="c-abs">Abstract</label><small>150–250 words: the problem, the intervention, participants, method, main findings and conclusion.</small><textarea id="c-abs" data-k="abstract" rows="7"></textarea></div>
+   <div class="f"><label for="c-kw">Keywords</label><input id="c-kw" data-k="keywords" placeholder="e.g. reading fluency, peer tutoring, phonics"></div>
+   <div class="f"><label for="c-ack">Acknowledgment</label><textarea id="c-ack" data-k="ack" rows="5"></textarea></div>
+  </div>
+  <div class="f"><label for="c-ctx">Context and rationale</label><small>The problem you saw in your class or school, how big it is (cite data such as Phil-IRI or test results) and why it needs action now.</small><textarea id="c-ctx" data-k="context" rows="9"></textarea></div>
+  <div class="f"><label for="c-inn"><span data-only="proposal" style="display:inline">Proposed innovation, intervention and strategy</span><span data-only="completed" style="display:none" class="c-inline">Innovation, intervention and strategy</span></label><small>What you will do (or did), how it works, how long, and how it addresses the problem.</small><textarea id="c-inn" data-k="innov" rows="8"></textarea></div>
+  <div class="f"><label for="c-rq">Action research questions</label><small>One question per line. Numbers are added automatically.</small><textarea id="c-rq" data-k="rq" rows="5"></textarea></div>
+  <div class="f"><label for="c-part">Participants and other sources of data and information</label><small>Who, how many, and how they were chosen.</small><textarea id="c-part" data-k="part" rows="5"></textarea></div>
+  <div class="f"><label for="c-gat">Data gathering methods</label><small>Instruments (tests, surveys, observation checklists) and how and when data are collected.</small><textarea id="c-gat" data-k="gather" rows="6"></textarea></div>
+  <div class="f"><label for="c-ana">Data analysis plan</label><small>The tool for each research question: percentage, mean, t-test, thematic analysis.</small><textarea id="c-ana" data-k="analysis" rows="5"></textarea></div>
+  <div class="f"><label for="c-eth">Ethical considerations <span style="font-weight:400;color:var(--mute)">(optional)</span></label><small>Parent consent, confidentiality, care for learners not in the study. Left empty, it is not printed.</small><textarea id="c-eth" data-k="ethics" rows="4"></textarea></div>
+  <div data-only="completed">
+   <div class="f"><label for="c-res">Discussion of results</label><small>Answer each research question in order. Put a line like “Table 1. Pretest and posttest scores” above a pasted table.</small><textarea id="c-res" data-k="results" rows="12"></textarea></div>
+   <div class="f"><label for="c-ref">Reflection</label><small>What you learned, your conclusions and recommendations.</small><textarea id="c-ref" data-k="reflection" rows="7"></textarea></div>
+  </div>
+  <div class="f"><label for="c-dis">Plans for dissemination and utilization</label><small>How results will be shared (LAC session, research congress) and used.</small><textarea id="c-dis" data-k="dissem" rows="5"></textarea></div>
+ </fieldset>
+
+ <fieldset id="s-tables">
+  <legend>4 · Plan, costs &amp; references</legend>
+  <div class="f"><span class="lbl">Action research work plan and timelines</span>
+   <div id="wpList"></div>
+   <button type="button" class="btn sm" data-act="add" data-v="wp">Add an activity</button>
+  </div>
+  <div class="f"><span class="lbl">Cost estimates</span>
+   <div id="costList"></div>
+   <p class="tot" id="costTot"></p>
+   <button type="button" class="btn sm" data-act="add" data-v="cost">Add an item</button>
+  </div>
+  <div class="f"><label for="t-fund">Source of fund</label><input id="t-fund" data-k="fund"></div>
+  <div class="f"><label for="t-refs">References</label><small>One reference per line in APA format. They are sorted A–Z and given hanging indents.</small><textarea id="t-refs" data-k="refs" rows="8"></textarea></div>
+  <div data-only="completed">
+   <div class="f"><label for="t-fin">Financial report</label><small>Actual expenses. Paste a table from Excel or type it.</small><textarea id="t-fin" data-k="fin" rows="5"></textarea></div>
+  </div>
+  <div class="f"><label for="t-appx">Appendices</label><small>One title per line. A labeled divider page (Appendix A, B, …) is printed for each so you can insert the actual letters, tests and tools.</small><textarea id="t-appx" data-k="appx" rows="5"></textarea></div>
+ </fieldset>
+</div>
+
+<style>
+.pvhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin:0 0 10px}
+.pvhead h2{margin:0;font-size:24px}
+.pvhead span{font-size:13.5px;color:var(--mute)}
+.pvwrap{position:relative;overflow:hidden}
+.pvin{transform-origin:0 0}
+.sheet{background:#fff;color:#000;box-shadow:0 1px 3px #10223a33,0 8px 24px #10223a1f;margin:0 0 22px}
+.doc .ph{color:#9aa7b4;font-style:italic;font-family:Inter,sans-serif;font-size:10pt}
+</style>
+<section class="pvcol" id="s-preview" aria-label="Preview">
+ <div class="pvhead"><h2>Preview</h2><span>Pages break automatically when printed. Page numbers are added from page 2.</span></div>
+ <div class="pvwrap" id="pvwrap"><div class="pvin" id="pvin"></div></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea" class="doc"></div>
+<style id="printStyle">#printArea{display:none}</style>
+<style id="docstyle"></style>
+
+<script>
+{
+const KEY='pook-saliksik-v1',OLDKEYS=['research-one-encode-v2','research-one-encode-pook-v1','research-one-encode-v1'];
+const PAPER={folio:['8.5in','13in',816,1248],a4:['210mm','297mm',794,1123],letter:['8.5in','11in',816,1056],legal:['8.5in','14in',816,1344]};
+const MG=()=>S.fmt.marg==='even'?'1in 1in 1in 1in':'1in 1in 1in 1.5in';
+const REGIONS=['National Capital Region','Cordillera Administrative Region','Region I – Ilocos Region','Region II – Cagayan Valley','Region III – Central Luzon','Region IV-A – CALABARZON','MIMAROPA Region','Region V – Bicol Region','Region VI – Western Visayas','Region VII – Central Visayas','Region VIII – Eastern Visayas','Region IX – Zamboanga Peninsula','Region X – Northern Mindanao','Region XI – Davao Region','Region XII – SOCCSKSARGEN','Caraga Region','Negros Island Region'];
+const HEADS=[['ctx','Context and Rationale'],['rq','Action Research Questions'],['innP','Proposed Innovation, Intervention and Strategy (proposal)'],['innC','Innovation, Intervention and Strategy (completed)'],['meth','Action Research Methods'],['part','Participants and/or Other Sources of Data and Information'],['gat','Data Gathering Methods'],['ana','Data Analysis Plan'],['eth','Ethical Considerations'],['res','Discussion of Results and Reflection'],['refl','Reflection'],['wp','Action Research Work Plan and Timelines'],['cost','Cost Estimates'],['dis','Plans for Dissemination and Utilization'],['refs','References'],['fin','Financial Report'],['abs','Abstract'],['ack','Acknowledgment'],['apprP','Endorsement and Approval Sheet'],['apprC','Approval Sheet']];
+const headDefaults=()=>Object.fromEntries(HEADS.map(([k,t])=>[k,t.replace(/ \((proposal|completed)\)$/,'')]));
+const THEMES=['Teaching and Learning','Child Protection','Human Resource Development','Governance','Disaster Risk Reduction and Management (cross-cutting)','Gender and Development (cross-cutting)','Inclusive Education (cross-cutting)'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const now=new Date();
+const research=()=>({title:'',res:[{name:'',pos:''}],theme:THEMES[0],sy:(now.getMonth()>=5?now.getFullYear():now.getFullYear()-1)+'–'+(now.getMonth()>=5?now.getFullYear()+1:now.getFullYear()),date:MONTHS[now.getMonth()]+' '+now.getFullYear(),abstract:'',keywords:'',ack:'',context:'',innov:'',rq:'',part:'',gather:'',analysis:'',ethics:'',results:'',reflection:'',dissem:'',wp:[{act:'',time:'',who:'',out:''}],cost:[{item:'',qty:'',unit:'',uc:''}],fund:'School MOOE',refs:'',fin:'',appx:'',sample:false});
+const defaults=()=>({v:1,type:'proposal',
+ hdr:{region:'',division:'',district:'',school:'',address:'',sid:'',submit:'Schools Division Research Committee',logoL:'',logoR:''},
+ fmt:{paper:'folio',font:'Times New Roman',size:'12',sp:'1.5',decl:true,marg:'bind',num:'roman'},
+ heads:headDefaults(),
+ sig:[{role:'Noted by:',name:'',pos:'School Head'},{role:'Recommending Approval:',name:'',pos:'Public Schools District Supervisor'},{role:'Approved:',name:'',pos:'Schools Division Superintendent'}],
+ ...research()});
+const merge=o=>{const d=defaults();if(!o||typeof o!=='object')return d;const n={...d,...o};n.hdr={...d.hdr,...(o.hdr||{})};n.fmt={...d.fmt,...(o.fmt||{})};n.heads={...d.heads,...(o.heads||{})};for(const k of['sig','res','wp','cost'])n[k]=Array.isArray(o[k])?o[k]:d[k];return n};
+let S=defaults();
+try{let raw=localStorage.getItem(KEY);if(!raw)for(const k of OLDKEYS){raw=localStorage.getItem(k);if(raw)break}if(raw)S=merge(JSON.parse(raw))}catch(e){}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][n]||n;
+const numb=n=>S.fmt.num==='none'?'':(S.fmt.num==='arabic'?n:roman(n))+'. ';
+const hd=k=>esc((S.heads[k]||'').trim()||headDefaults()[k]);
+const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>parseFloat(String(v).replace(/[^\d.]/g,''))||0;
+const getK=k=>k.split('.').reduce((o,p)=>o?.[p],S);
+const setK=(k,v)=>{const ps=k.split('.');let o=S;while(ps.length>1)o=o[ps.shift()];o[ps[0]]=v};
+const names=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const goodImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u);
+
+let toastT;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)};
+let saveT;
+let wiped=false;
+const save=()=>{wiped=false;clearTimeout(saveT);saveT=setTimeout(()=>{if(!wiped)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)};
+
+/* ---------- document builder ---------- */
+function docCSS(){
+ const f=S.fmt,fs=(+f.size||12)+'pt',lh=Math.round((+f.sp||1.5)*100)+'%';
+ return `.doc{font-family:"${f.font}",serif;font-size:${fs};line-height:${lh};color:#000}
+.doc h1,.doc h2,.doc h3{font-family:inherit;letter-spacing:0}
+.doc p{margin:0 0 6pt;text-align:justify}
+.doc p.ind{text-indent:.5in}
+.doc p.c{text-align:center;text-indent:0}
+.doc p.bul{margin-left:.5in;text-indent:-.25in;text-align:left}
+.doc p.cap{text-indent:0;font-weight:bold;margin-top:8pt;text-align:left}
+.doc p.ref{margin-left:.5in;text-indent:-.5in;text-align:left}
+.doc p.q{margin-left:.5in;text-indent:-.3in;text-align:left}
+.doc h2{font-size:${fs};font-weight:bold;text-transform:uppercase;margin:14pt 0 6pt;line-height:${lh}}
+.doc h2.c{text-align:center;margin-top:0}
+.doc h3{font-size:${fs};font-weight:bold;margin:10pt 0 4pt .25in;line-height:${lh}}
+.doc h2,.doc h3,.doc p.cap{break-after:avoid;page-break-after:avoid}
+.doc tr,.doc table.st td{break-inside:avoid;page-break-inside:avoid}
+.doc .up{text-transform:uppercase;font-weight:bold;letter-spacing:.5pt}
+.doc .ttl{font-weight:bold;font-size:${(+f.size||12)+2}pt;line-height:130%}
+.doc .b{font-weight:bold}
+.doc table.t{border-collapse:collapse;width:100%;margin:4pt 0 10pt}
+.doc table.t td,.doc table.t th{border:1px solid #000;padding:3pt 5pt;vertical-align:top;font-size:${(+f.size||12)-1}pt;line-height:120%;text-align:left}
+.doc table.t th{font-weight:bold;text-align:center;background:#eeeeee}
+.doc table.t td.n{text-align:right}
+.doc table.t tr.tot td{font-weight:bold}
+.doc table.lh{width:100%;border-collapse:collapse;margin:0 0 4pt}
+.doc table.lh td{vertical-align:middle;text-align:center;line-height:125%;font-size:11pt;padding:0}
+.doc table.lh td.lg{width:1.05in}
+.doc table.lh .dep{font-family:"Old English Text MT","Times New Roman",serif;font-size:16pt;line-height:140%}
+.doc table.lh .sm{font-size:9.5pt}
+.doc hr.lhr{border:0;border-top:1.5pt solid #000;margin:2pt 0 14pt}
+.doc table.st{width:100%;border-collapse:collapse;margin:6pt 0 10pt}
+.doc table.st td{width:50%;vertical-align:top;padding:0 10pt 16pt 0;text-align:left}
+.doc .role{margin:0 0 26pt;text-align:left}
+.doc .sn{margin:0;font-weight:bold;text-align:left;line-height:120%}
+.doc .sp{margin:0;text-align:left;line-height:120%}
+.doc .sline{margin:0;text-align:left;line-height:120%}
+.doc .apx{padding-top:3.2in}`;
+}
+const PB='<br clear="all" style="page-break-before:always;break-before:page">';
+function rich(t,pv){
+ if(!t||!t.trim())return pv?'<p class="ph">Not yet written</p>':'';
+ const L=t.replace(/\r/g,'').split('\n');let out='',tb=[];
+ const flush=()=>{if(!tb.length)return;const rows=tb.map(r=>r.replace(/\t+$/,'').split('\t'));const n=Math.max(...rows.map(r=>r.length));
+  out+='<table class="t">'+rows.map((r,i)=>'<tr>'+Array.from({length:n},(_,j)=>{const c=(r[j]||'').trim();return i?`<td${c&&/^[-+\d.,%₱()\s]+$/.test(c)?' class="n"':''}>${esc(c)}</td>`:`<th>${esc(c)}</th>`}).join('')+'</tr>').join('')+'</table>';tb=[]};
+ for(const l of L){if(l.includes('\t')){tb.push(l);continue}flush();const s=l.trim();if(!s)continue;
+  if(/^(table|figure)\s+\d+/i.test(s))out+=`<p class="cap">${esc(s)}</p>`;
+  else if(/^[-•*]\s+/.test(s))out+=`<p class="bul">•&nbsp;&nbsp;&nbsp;${esc(s.replace(/^[-•*]\s+/,''))}</p>`;
+  else out+=`<p class="ind">${esc(s)}</p>`}
+ flush();return out}
+const gap=n=>'<p class="c">&nbsp;</p>'.repeat(n);
+function letterhead(mode){
+ const H=S.hdr,pv=mode==='pv',img=u=>mode!=='word'&&goodImg(u)?`<img src="${u}" alt="" style="height:.85in;width:auto">`:'';
+ const ln=(v,ph,cls='')=>v.trim()?`<div${cls?` class="${cls}"`:''}>${esc(cls==='b'?v.toUpperCase():v)}</div>`:(pv&&ph?`<div class="ph">${ph}</div>`:'');
+ const last=[H.address.trim()&&esc(H.address),H.sid.trim()&&'School ID: '+esc(H.sid)].filter(Boolean).join(' &nbsp;·&nbsp; ');
+ return `<table class="lh"><tr><td class="lg">${img(H.logoL)}</td><td><div>Republic of the Philippines</div><div class="dep">Department of Education</div>${ln(H.region,'Region')}${ln(H.division,'Division','b')}${ln(H.district,'')}${ln(H.school,'School','b')}${last?`<div class="sm">${last}</div>`:''}</td><td class="lg">${img(H.logoR)}</td></tr></table><hr class="lhr">`}
+const people=()=>S.res.filter(r=>r.name.trim());
+const sigCell=(name,pos,role)=>`${role?`<p class="role">${esc(role)}</p>`:'<p class="role">&nbsp;</p>'}<p class="sn">${name?esc(name):'_______________________________'}</p><p class="sp">${esc(pos)}</p>`;
+function grid(cells){let h='<table class="st">';for(let i=0;i<cells.length;i+=2){h+=i+1<cells.length?`<tr><td>${cells[i]}</td><td>${cells[i+1]}</td></tr>`:`<tr><td colspan="2" style="padding-left:25%">${cells[i]}</td></tr>`}return h+'</table>'}
+
+function pages(mode){ // mode: 'pv' | 'print' | 'word'
+ const pv=mode==='pv',word=mode==='word',C=S.type==='completed',H=S.hdr,ppl=people(),ph=t=>pv?`<span class="ph">${t}</span>`:'';
+ const title=S.title.trim()?esc(S.title.trim().toUpperCase()):ph('Research title');
+ const by=ppl.length?esc(names(ppl.map(p=>p.name.trim()))):ph('Researcher');
+ const P=[];
+ // title page
+ P.push(`${gap(2)}<p class="c up">${C?'Completed Action Research':'Action Research Proposal'}</p>${gap(3)}<p class="c ttl">${title}</p>${gap(3)}
+<p class="c">${C?'A completed action research':'An action research proposal'} submitted to the<br>${esc(H.submit.trim()||'Schools Division Research Committee')}${H.division.trim()?'<br>'+esc(H.division):''}</p>${gap(2)}
+<p class="c">Research theme: ${esc(S.theme)}</p>${gap(3)}
+<p class="c">${ppl.length>1?'Researchers':'Researcher'}</p>${ppl.length?ppl.map(p=>`<p class="c" style="margin:0"><b>${esc(p.name)}</b>${p.pos?'<br>'+esc(p.pos):''}</p>`).join('<p class="c" style="margin:0">&nbsp;</p>'):`<p class="c">${ph('Researcher')}</p>`}
+${gap(2)}<p class="c">${[H.school,H.district,H.division].filter(x=>x.trim()).map(esc).join('<br>')||ph('School')}</p>${gap(2)}<p class="c">${esc(S.date)}</p>`);
+ // approval sheet
+ const lead=C?`This completed action research entitled <b>“${title}”</b>, conducted by ${by} of ${esc(H.school)||ph('School')} during School Year ${esc(S.sy)}, has been reviewed and is hereby accepted and approved.`
+  :`The action research proposal entitled <b>“${title}”</b>, prepared and submitted by ${by} of ${esc(H.school)||ph('School')} for School Year ${esc(S.sy)}, is hereby endorsed for review and approval.`;
+ const resCells=(ppl.length?ppl:[{name:'',pos:'Researcher'}]).map((p,i)=>sigCell(p.name,p.pos||'Researcher',i===0?'Prepared by:':''));
+ P.push(`${letterhead(mode)}<h2 class="c">${C?hd('apprC'):hd('apprP')}</h2>${gap(1)}<p class="ind">${lead}</p>${gap(1)}${grid(resCells)}${grid(S.sig.map(s=>sigCell(s.name,s.pos,s.role)))}`);
+ // declaration
+ if(S.fmt.decl){const we=ppl.length>1,I=we?'We':'I',my=we?'our':'my',me=we?'we':'I';
+  P.push(`${letterhead(mode)}<h2 class="c">Declaration of Anti-Plagiarism and<br>Absence of Conflict of Interest</h2>${gap(1)}
+<p class="ind">${I}, the undersigned, ${we?'researchers':'researcher'} of the ${C?'completed action research':'action research proposal'} entitled <b>“${title}”</b>, hereby declare that:</p>
+<p class="q">1.&nbsp;&nbsp;This research is ${my} original work. All ideas, data, words and figures taken from the work of others are properly acknowledged and cited, and no part of it has been copied without credit.</p>
+<p class="q">2.&nbsp;&nbsp;${I} have no personal, financial or professional interest that could improperly influence the conduct, results or reporting of this research.</p>
+<p class="q">3.&nbsp;&nbsp;Should any actual or possible conflict of interest arise while the research is being conducted, ${me} will promptly disclose it in writing to the research committee and act on its advice.</p>
+<p class="q">4.&nbsp;&nbsp;${I} understand that plagiarism, fraud or falsification of data shall be dealt with under the provisions on Plagiarism, Fraud and Conflict of Interest of DepEd Order No. 16, s. 2017 (Research Management Guidelines).</p>${gap(1)}
+${grid((ppl.length?ppl:[{name:'',pos:'Researcher'}]).map((p,i)=>sigCell(p.name,p.pos||'Researcher',i===0?'Signed:':'')+'<p class="sline">Date: ____________________</p>'))}`)}
+ // abstract & acknowledgment
+ if(C){P.push(`<h2 class="c">${hd('abs')}</h2>${rich(S.abstract,pv)}${S.keywords.trim()?`<p style="margin-top:10pt;text-align:left"><b>Keywords:</b> ${esc(S.keywords)}</p>`:''}`);
+  P.push(`<h2 class="c">${hd('ack')}</h2>${rich(S.ack,pv)}`)}
+ // body
+ const rqs=S.rq.split('\n').map(s=>s.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()).filter(Boolean);
+ const rqH=rqs.length?`<p class="ind">This action research ${C?'sought':'seeks'} to answer the following questions:</p>`+rqs.map((q,i)=>`<p class="q">${i+1}.&nbsp;&nbsp;${esc(q)}</p>`).join(''):(pv?'<p class="ph">Not yet written</p>':'');
+ const meth=`<h3>a. ${hd('part')}</h3>${rich(S.part,pv)}<h3>b. ${hd('gat')}</h3>${rich(S.gather,pv)}<h3>c. ${hd('ana')}</h3>${rich(S.analysis,pv)}${S.ethics.trim()?`<h3>d. ${hd('eth')}</h3>${rich(S.ethics,pv)}`:''}`;
+ const wpRows=S.wp.filter(w=>w.act.trim()||w.time.trim());
+ const wpH=wpRows.length?`<table class="t"><tr><th>Activities</th><th>Timeline</th><th>Persons Involved</th><th>Expected Output</th></tr>${wpRows.map(w=>`<tr><td>${esc(w.act)}</td><td>${esc(w.time)}</td><td>${esc(w.who)}</td><td>${esc(w.out)}</td></tr>`).join('')}</table>`:(pv?'<p class="ph">No activities yet</p>':'');
+ const cRows=S.cost.filter(c=>c.item.trim());let tot=0;
+ const costH=cRows.length?`<table class="t"><tr><th>Particulars</th><th>Quantity</th><th>Unit</th><th>Unit Cost</th><th>Amount</th></tr>${cRows.map(c=>{const a=num(c.qty)*num(c.uc);tot+=a;return`<tr><td>${esc(c.item)}</td><td class="n">${esc(c.qty)}</td><td>${esc(c.unit)}</td><td class="n">${peso(num(c.uc))}</td><td class="n">${peso(a)}</td></tr>`}).join('')}<tr class="tot"><td colspan="4">TOTAL</td><td class="n">${peso(tot)}</td></tr></table>${S.fund.trim()?`<p style="text-align:left">Source of fund: ${esc(S.fund)}</p>`:''}`:(pv?'<p class="ph">No items yet</p>':'');
+ const innT=C?hd('innC'):hd('innP');
+ const secs=C?[[hd('ctx'),rich(S.context,pv)],[innT,rich(S.innov,pv)],[hd('rq'),rqH],[hd('meth'),meth],[hd('res'),rich(S.results,pv)+(S.reflection.trim()||pv?`<h3>${hd('refl')}</h3>${rich(S.reflection,pv)}`:'')],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),rich(S.dissem,pv)]]
+  :[[hd('ctx'),rich(S.context,pv)],[hd('rq'),rqH],[innT,rich(S.innov,pv)],[hd('meth'),meth],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),rich(S.dissem,pv)]];
+ P.push(`<p class="c ttl" style="margin-bottom:10pt">${title}</p>`+secs.map((s,i)=>`<h2>${numb(i+1)}${s[0]}</h2>${s[1]}`).join(''));
+ let n=secs.length;
+ const refs=S.refs.split('\n').map(s=>s.trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+ let refPg=`<h2>${numb(++n)}${hd('refs')}</h2>`+(refs.length?refs.map(r=>`<p class="ref">${esc(r)}</p>`).join(''):(pv?'<p class="ph">No references yet</p>':''));
+ if(C&&(S.fin.trim()||pv))refPg+=`<h2>${numb(++n)}${hd('fin')}</h2>${rich(S.fin,pv)}`;
+ P.push(refPg);
+ const ap=S.appx.split('\n').map(s=>s.trim()).filter(Boolean);
+ ap.forEach((a,i)=>P.push(`<div class="apx"><p class="c up">Appendix ${String.fromCharCode(65+(i%26))}</p><p class="c b">${esc(a)}</p></div>`));
+ return P}
+
+function fname(ext){const t=(S.title.trim()||'Action Research').replace(/[^\p{L}\p{N} _-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,60);return`${S.type==='completed'?'Completed AR':'AR Proposal'} - ${t}.${ext}`}
+function printHTML(auto){
+ const p=PAPER[S.fmt.paper]||PAPER.folio;
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(fname('pdf').replace(/\.pdf$/,''))}</title><style>
+@page{size:${p[0]} ${p[1]};margin:${MG()};@bottom-center{content:counter(page);font-family:"${S.fmt.font}",serif;font-size:11pt}}
+@page:first{@bottom-center{content:none}}
+html,body{margin:0;background:#fff}
+.pg+.pg{break-before:page}
+.pg br[style]{display:none}
+.note{font:15px/1.5 system-ui,sans-serif;background:#fff4e8;border-bottom:2px solid #ff7a1a;padding:12px 16px;color:#10223a}
+@media screen{.doc{max-width:${p[2]-144}px;margin:24px auto;padding:0 16px}}
+@media print{.note{display:none}}
+${docCSS()}</style></head><body><div class="note">Print this with <b>Ctrl + P</b> (or ⌘ + P). Choose paper size <b>${esc(S.fmt.paper==='folio'?'Folio / 8.5 × 13 in':S.fmt.paper.toUpperCase())}</b>, margins <b>Default</b>, and turn off headers and footers.</div>
+<div class="doc">${pages('print').map(x=>`<section class="pg">${x}</section>`).join('')}</div>
+${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),500))<\/script>':''}</body></html>`}
+function wordHTML(){
+ const p=PAPER[S.fmt.paper]||PAPER.folio;
+ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(S.title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>@page Section1{size:${p[0]} ${p[1]};margin:${MG()}}div.Section1{page:Section1}
+${docCSS()}</style></head><body><div class="Section1"><div class="doc">${pages('word').join(PB)}</div></div></body></html>`}
+
+/* ---------- preview ---------- */
+let pvT;
+function preview(){
+ $('docstyle').textContent=docCSS();
+ const p=PAPER[S.fmt.paper]||PAPER.folio;
+ $('pvin').style.width=p[2]+'px';
+ $('pvin').innerHTML=pages('pv').map(x=>`<div class="sheet doc" style="width:${p[2]}px;min-height:${p[3]}px;padding:${MG()}">${x}</div>`).join('');
+ fit();status()}
+const queue=()=>{clearTimeout(pvT);pvT=setTimeout(preview,180)};
+function fit(){const w=$('pvwrap').clientWidth,p=PAPER[S.fmt.paper]||PAPER.folio,k=Math.min(1,w/p[2]);$('pvin').style.transform=`scale(${k})`;$('pvwrap').style.height=($('pvin').offsetHeight*k)+'px'}
+const ro=new ResizeObserver(fit);ro.observe($('pvwrap'));
+
+function status(){
+ const C=S.type==='completed',miss=[];
+ const need=[['title','title'],['context','context and rationale'],['innov','innovation'],['rq','research questions'],['part','participants'],['gather','data gathering'],['analysis','data analysis'],['dissem','dissemination'],['refs','references']];
+ if(C)need.splice(1,0,['abstract','abstract']),need.push(['results','discussion of results']);
+ for(const[k,l]of need)if(!String(S[k]||'').trim())miss.push(l);
+ if(!people().length)miss.unshift('researcher name');
+ for(const[k,l]of[['school','school name'],['division','division'],['region','region']])if(!S.hdr[k].trim())miss.unshift(l);
+ if(!S.wp.some(w=>w.act.trim()))miss.push('work plan');
+ const sg=S.sig.filter(s=>!s.name.trim()).map(s=>'name of the “'+(s.role.replace(/:$/,'').trim()||'signatory')+'” signatory');
+ const el=$('status');el.textContent='';
+ const b=document.createElement('b');
+ if(!miss.length&&!sg.length){b.textContent='Ready to print. ';el.append(b,'Every part has content and every signatory has a name.')}
+ else{b.textContent='Still empty: ';el.append(b,[...miss,...sg].join(', ')+'.')}}
+
+/* ---------- form ---------- */
+function fillFields(){
+ document.body.dataset.type=S.type;
+ $('mProp').setAttribute('aria-pressed',S.type==='proposal');$('mComp').setAttribute('aria-pressed',S.type==='completed');
+ $('themes').innerHTML=THEMES.map(t=>`<option value="${esc(t)}"></option>`).join('');$('regions').innerHTML=REGIONS.map(t=>`<option value="${esc(t)}"></option>`).join('');
+ $('headList').innerHTML=HEADS.map(([k,t])=>`<div class="hrow"><label for="hd-${k}">${esc(t)}</label><input id="hd-${k}" data-k="heads.${k}"></div>`).join('');
+ document.querySelectorAll('[data-k]').forEach(e=>{const v=getK(e.dataset.k);if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});
+ document.querySelectorAll('.c-inline').forEach(e=>e.style.display=S.type==='completed'?'inline':'none');
+ document.querySelectorAll('label [data-only=proposal]').forEach(e=>e.style.display=S.type==='proposal'?'inline':'none');
+ $('sampleNote').hidden=!S.sample;
+ logos();lists()}
+function logos(){for(const[k,id,t]of[['logoL','picL','Left'],['logoR','picR','Right']]){const el=$(id);el.textContent='';if(goodImg(S.hdr[k])){const i=new Image();i.src=S.hdr[k];i.alt='';el.append(i)}else el.textContent=t}}
+const inp=(l,i,f,ph,extra='')=>`<input data-list="${l}" data-i="${i}" data-f="${f}" placeholder="${ph}" aria-label="${ph}" value="${esc(S[l][i][f])}" ${extra}>`;
+const head=(l,i,t)=>`<div class="top"><span>${t}</span>${S[l].length>1||l==='sig'?`<button type="button" class="btn del" data-act="del" data-v="${l}" data-i="${i}">Remove</button>`:''}</div>`;
+function lists(){
+ $('resList').innerHTML=S.res.map((r,i)=>`<div class="item">${head('res',i,i?'Co-researcher '+i:'Lead researcher')}<div class="g g2">${inp('res',i,'name','Full name, e.g. MARIA L. DELA CRUZ')}${inp('res',i,'pos','Position, e.g. Teacher III')}</div></div>`).join('');
+ $('sigList').innerHTML=S.sig.map((s,i)=>`<div class="item">${head('sig',i,'Signatory '+(i+1))}<div class="g">${inp('sig',i,'role','Label, e.g. Noted by:')}</div><div class="g g2">${inp('sig',i,'name','Full name')}${inp('sig',i,'pos','Position')}</div></div>`).join('');
+ $('wpList').innerHTML=S.wp.map((w,i)=>`<div class="item">${head('wp',i,'Activity '+(i+1))}<div class="g">${inp('wp',i,'act','Activity, e.g. Administer the pretest')}</div><div class="g g2">${inp('wp',i,'time','Timeline, e.g. January 5–9, 2027')}${inp('wp',i,'who','Persons involved')}</div><div class="g">${inp('wp',i,'out','Expected output')}</div></div>`).join('');
+ $('costList').innerHTML=S.cost.map((c,i)=>`<div class="item">${head('cost',i,'Item '+(i+1))}<div class="g g4">${inp('cost',i,'item','Particulars')}${inp('cost',i,'qty','Qty','inputmode="decimal"')}${inp('cost',i,'unit','Unit')}${inp('cost',i,'uc','Unit cost','inputmode="decimal"')}</div><p class="amt" id="amt${i}"></p></div>`).join('');
+ amounts()}
+function amounts(){let t=0;S.cost.forEach((c,i)=>{const a=num(c.qty)*num(c.uc);t+=a;const e=$('amt'+i);if(e)e.textContent=a?'Amount: '+peso(a):''});$('costTot').textContent='Total: '+peso(t)}
+
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){setK(t.dataset.k,t.type==='checkbox'?t.checked:t.value)}
+ else if(t.dataset.list){S[t.dataset.list][+t.dataset.i][t.dataset.f]=t.value;if(t.dataset.list==='cost')amounts()}
+ else return;
+ save();queue()});
+document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]')){save();preview()}});
+
+let logoKey='',newArm=0;
+const blank={res:{name:'',pos:''},sig:{role:'',name:'',pos:''},wp:{act:'',time:'',who:'',out:''},cost:{item:'',qty:'',unit:'',uc:''}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='mode'){S.type=v;fillFields();save();preview()}
+ else if(a==='add'){S[v].push({...blank[v]});lists();save();preview();const last=$(v==='sig'?'sigList':v+'List').lastElementChild?.querySelector('input');last?.focus()}
+ else if(a==='del'){S[v].splice(+b.dataset.i,1);lists();save();preview()}
+ else if(a==='logo'){logoKey=v;$('logoFile').click()}
+ else if(a==='unlogo'){S.hdr[v]='';logos();save();preview()}
+ else if(a==='print')doPrint();
+ else if(a==='word')saveFile(fname('doc'),wordHTML(),'application/msword','Word file saved. Open it in Word to print or adjust.');
+ else if(a==='backup')saveFile(fname('json').replace(/^(AR Proposal|Completed AR) - /,'Pook Saliksik backup - '),JSON.stringify(S,null,1),'application/json','Backup saved. Use Open backup to continue on any computer.');
+ else if(a==='open')$('openFile').click();
+ else if(a==='setup'){const{hdr,fmt,heads,sig}=S;saveFile('Pook Saliksik setup - '+((S.hdr.school||S.hdr.division||'School').replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'School')+'.json',JSON.stringify({kind:'setup',v:1,hdr,fmt,heads,sig},null,1),'application/json','Setup saved. Teachers open this file with Open backup to load your school, signatories and format.')}
+ else if(a==='resethead'){S.heads=headDefaults();fillFields();save();preview();toast('Headings restored.')}
+ else if(a==='sample'){Object.assign(S,sample());fillFields();save();preview();toast('Sample loaded. Your school and signatories were kept.')}
+ else if(a==='wipe'){if(Date.now()-newArm>4000||b.id!=='wipeBtn'||!b.dataset.arm){newArm=Date.now();b.dataset.arm='1';b.textContent='Click again to erase everything';setTimeout(()=>{b.textContent='Erase everything from this device';delete b.dataset.arm},4000);return}
+  delete b.dataset.arm;b.textContent='Erase everything from this device';clearTimeout(saveT);try{for(const k of[KEY,...OLDKEYS])localStorage.removeItem(k)}catch(e){}S=defaults();fillFields();preview();wiped=true;toast('Erased. Nothing from this research is left on this device.')}
+ else if(a==='new'){if(Date.now()-newArm>4000){newArm=Date.now();b.textContent='Click again to clear the research';setTimeout(()=>b.textContent='Start a new research',4000);return}
+  newArm=0;b.textContent='Start a new research';Object.assign(S,research());fillFields();save();preview();toast('Cleared. School details and signatories were kept.')}
+});
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.hdr[logoKey]=c.toDataURL('image/png');logos();save();preview()};im.onerror=()=>toast('That image could not be read.');im.src=r.result};r.readAsDataURL(f)});
+$('openFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o&&o.kind==='setup'){S=merge({...S,hdr:o.hdr,fmt:o.fmt,heads:o.heads,sig:o.sig});toast('Setup loaded. Your research content was kept.')}else{S=merge(o);toast('Backup opened.')}fillFields();save();preview()}).catch(()=>toast('That file is not a P.O.O.K. Saliksik backup or setup file.'))});
+
+/* ---------- output ---------- */
+const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
+let DL=null;
+if(window.claude?.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+async function saveFile(name,content,mime,ok){
+ if(DL){try{await DL.save({filename:name,data:new Blob([content],{type:mime})});toast(ok);return}catch(err){
+   if(err instanceof TypeError){try{await DL.save({filename:name,data:content});toast(ok);return}catch(e2){}}
+   toast('The download was cancelled or blocked.');return}}
+ if(!framed){const u=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(ok);return}
+ toast('Downloads are not available in this view. Open the page in its own tab or use the HTML file version.')}
+function doPrint(){
+ if(!framed){const p=PAPER[S.fmt.paper]||PAPER.folio;
+  $('docstyle').textContent=docCSS();
+  $('printArea').innerHTML=pages('print').map(x=>`<section class="pg">${x}</section>`).join('');
+  $('printStyle').textContent=`#printArea{display:none}@media print{@page{size:${p[0]} ${p[1]};margin:${MG()};@bottom-center{content:counter(page);font-family:"${S.fmt.font}",serif;font-size:11pt}}@page:first{@bottom-center{content:none}}body>*:not(#printArea){display:none!important}html,body{background:#fff!important;margin:0!important}#printArea{display:block!important}#printArea .pg+.pg{break-before:page}}`;
+  setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here. Use Word file instead.')}},80);return}
+ saveFile(fname('html'),printHTML(true),'text/html','Print file saved. Open it — the print window appears on its own.')}
+
+/* ---------- sample ---------- */
+function sample(){return{sample:true,
+ title:'Reading Buddies with Phonics Cards: Improving the Oral Reading Fluency of Grade 4 Frustration-Level Readers',
+ res:[{name:'MARIA L. DELA CRUZ',pos:'Teacher III'},{name:'JOSE R. MANALO',pos:'Teacher I'}],theme:'Teaching and Learning',
+ abstract:'This action research looked at whether pairing frustration-level readers with trained Grade 6 reading buddies, using daily phonics card drills, would improve their oral reading fluency. Twelve Grade 4 learners identified as frustration-level readers in the Phil-IRI pretest took part in a ten-week intervention held for 20 minutes after classes. Data were gathered with the Phil-IRI oral reading passages, a words-correct-per-minute (WCPM) record and a short learner reflection sheet. Results showed that the mean WCPM rose from 38.4 to 61.7, and nine of the twelve learners moved up to the instructional level. Learners also reported feeling less shy reading aloud. The study concludes that structured peer reading with phonics cards is a low-cost way to build fluency among struggling readers and recommends its use across Grades 3 to 5.',
+ keywords:'oral reading fluency, peer tutoring, phonics, Phil-IRI, frustration level',
+ ack:'The researchers thank the school head for supporting this study, the Grade 6 reading buddies for their patience and commitment, and the parents who gave consent and encouraged their children to attend every session.\nWe also thank our fellow teachers for their suggestions during the LAC sessions, and our families for their constant support.',
+ context:'Reading is the foundation of learning in all subject areas. Learners who cannot read with enough speed and accuracy struggle to understand what they read, and this affects their performance in every learning area.\nThe Phil-IRI pretest given at the start of School Year 2026–2027 showed that 12 of the 38 Grade 4 learners (31.6%) were reading at the frustration level in English. Class observation showed that these learners read word by word, often skipped unfamiliar words, and avoided reading aloud in class.\nLearners who are paired with an older, trained peer get more practice and immediate correction in a low-pressure setting. This study therefore tries a simple, low-cost intervention that uses Grade 6 learners as reading buddies and daily phonics card drills to help Grade 4 frustration-level readers read more fluently.',
+ innov:'Reading Buddies with Phonics Cards pairs each Grade 4 frustration-level reader with a Grade 6 learner trained by the researchers. Sessions are held for 20 minutes after classes, four times a week, for ten weeks.\nEach session has three parts:\n- Five minutes of phonics card drills on the week’s sound pattern\n- Ten minutes of paired reading of a short leveled passage, where the buddy models and the reader repeats\n- Five minutes of timed reading, recorded by the buddy in a simple WCPM log\nThe researchers monitor two sessions a week and meet the buddies every Friday to check the logs and adjust the passages.',
+ rq:'What is the oral reading fluency level of the Grade 4 frustration-level readers before the intervention?\nWhat is their oral reading fluency level after the intervention?\nIs there a significant difference between their pretest and posttest WCPM scores?\nHow do the learners describe their experience of reading with a buddy?',
+ part:'The participants are the 12 Grade 4 learners of the school identified as frustration-level readers in the Phil-IRI pretest. Twelve Grade 6 learners with independent-level reading, recommended by their adviser and with parent consent, serve as reading buddies.',
+ gather:'Oral reading fluency is measured with the Phil-IRI graded passages before and after the intervention. Buddies record words correct per minute in a reading log during each session. At the end of the intervention, learners answer a short reflection sheet about their experience.',
+ analysis:'Mean and percentage are used to describe the reading levels before and after the intervention (Questions 1 and 2). A paired t-test at the 0.05 level of significance is used to determine whether the pretest and posttest WCPM scores differ significantly (Question 3). Answers in the reflection sheet are grouped into common themes (Question 4).',
+ ethics:'Written consent is obtained from the parents of all participants and buddies. Learners’ names are replaced with codes in all records, and sessions are held after classes so no learner misses regular lessons.',
+ results:'Table 1. Pretest and posttest oral reading fluency of the participants (n = 12)\nMeasure\tPretest\tPosttest\tDifference\nMean WCPM\t38.4\t61.7\t23.3\nInstructional level\t0\t9\t9\nFrustration level\t12\t3\t-9\nThe mean WCPM of the participants rose from 38.4 in the pretest to 61.7 in the posttest. Nine of the twelve learners moved from the frustration to the instructional level.\nThe paired t-test gave t(11) = 8.92, p < .001, showing that the increase is statistically significant.\nIn the reflection sheets, learners most often said they were less shy to read aloud, enjoyed the phonics cards, and liked having an older friend to help them.',
+ reflection:'The results show that a simple peer reading routine can make a real difference for struggling readers when it is regular, short and monitored. The buddies also gained confidence and a sense of responsibility.\nWe recommend that the intervention be continued for the three learners still at the frustration level, and that it be tried in Grades 3 and 5 during the next school year.',
+ dissem:'The results will be presented during the school LAC session and the district research forum. The phonics card set and session guide will be shared with the Grades 3 to 5 teachers so the intervention can be used in other classes.',
+ wp:[{act:'Preparation and approval of the proposal',time:'September 2026',who:'Researchers, School Head',out:'Approved proposal'},{act:'Parent orientation and consent',time:'October 1–3, 2026',who:'Researchers, parents',out:'Signed consent forms'},{act:'Training of reading buddies',time:'October 5–9, 2026',who:'Researchers, Grade 6 buddies',out:'12 trained buddies'},{act:'Implementation of Reading Buddies with Phonics Cards',time:'October 12 – December 18, 2026',who:'Researchers, buddies, participants',out:'Session logs'},{act:'Posttest, analysis and writing of the report',time:'January 2027',who:'Researchers',out:'Completed action research'}],
+ cost:[{item:'Bond paper (long)',qty:'2',unit:'ream',uc:'280'},{item:'Printing of phonics cards',qty:'12',unit:'set',uc:'75'},{item:'Snacks for buddies during training',qty:'24',unit:'pax',uc:'40'}],fund:'School MOOE',
+ refs:'Department of Education. (2017). Research management guidelines (DepEd Order No. 16, s. 2017).\nRasinski, T. V. (2010). The fluent reader (2nd ed.). Scholastic.\nDepartment of Education. (2018). Philippine Informal Reading Inventory manual 2018. Bureau of Learning Delivery.',
+ fin:'Particulars\tBudget\tActual\nBond paper (long)\t560.00\t560.00\nPrinting of phonics cards\t900.00\t840.00\nSnacks for buddies\t960.00\t960.00\nTotal\t2,420.00\t2,360.00',
+ appx:'Letter of permission to conduct the study\nParent consent form\nPhil-IRI pretest and posttest results\nSample reading buddy log\nPhotos of the sessions'}}
+
+/* ---------- start ---------- */
+function start(d){if(d&&d.v)S=merge(d);fillFields();preview()}
+const h=window.claude?.hot;
+if(h?.snapshot)h.snapshot(()=>S);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
