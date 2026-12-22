@@ -213,15 +213,15 @@ body[data-type=completed] [data-only=proposal]{display:none}
   <h2>Already started?</h2>
   <p id="startedNow"></p>
   <div class="acts">
-   <button type="button" class="btn sm go" data-act="wordin">Bring in my Word file</button>
+   <button type="button" class="btn sm go" data-act="wordin">Bring in my files</button>
    <button type="button" class="btn sm" data-act="open">Open a backup</button>
-   <button type="button" class="btn sm" data-act="undoimp" id="undoImp" hidden>Undo the Word import</button>
+   <button type="button" class="btn sm" data-act="undoimp" id="undoImp" hidden>Undo the import</button>
   </div>
-  <p>Your Word file (.docx) is read only on this device. You check where each part goes before anything is filled in.</p>
-  <input type="file" id="wordFile" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <p>Word (.docx or .doc), PDF, Excel, CSV, text files and photos. Choose one or several. They are read only on this device, and you check where each part goes before anything is filled in.</p>
+  <input type="file" id="wordFile" multiple accept=".docx,.doc,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.rtf,.html,.htm,image/*,application/pdf,application/msword,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
  </section>
  <section class="started left" id="leftBox" aria-label="Text kept aside" hidden>
-  <h2>Text kept aside from your Word file</h2>
+  <h2>Text kept aside from your files</h2>
   <p>This is not printed. Copy what you need into the right box below, then remove the rest.</p>
   <textarea id="leftTx" data-k="left" rows="8" aria-label="Text kept aside"></textarea>
   <button type="button" class="btn sm" data-act="leftdone">I’m done with this text</button>
@@ -401,7 +401,7 @@ body[data-type=completed] [data-only=proposal]{display:none}
  <div class="pvwrap" id="pvwrap"><div class="pvin" id="pvin"></div></div>
 </section>
 </main>
-<dialog id="imp" aria-labelledby="impH"><h2 id="impH">Check your Word file</h2><div id="impBody"></div><div class="foot"><button type="button" class="btn sm go" data-act="imgo">Fill in my research</button><button type="button" class="btn sm" data-act="imno">Cancel</button><span class="hint" style="margin:0;flex:1 1 200px">This replaces the research now in the form. You can undo it.</span></div></dialog>
+<dialog id="imp" aria-labelledby="impH"><h2 id="impH">Check what was found</h2><div id="impBody"></div><div class="foot"><button type="button" class="btn sm go" data-act="imgo">Fill in my research</button><button type="button" class="btn sm" data-act="imno">Cancel</button><span class="hint" style="margin:0;flex:1 1 200px">You can undo this after filling in.</span></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <div id="printArea" class="doc"></div>
 <style id="printStyle">#printArea{display:none}</style>
@@ -774,7 +774,7 @@ function fillFields(){
  document.querySelectorAll('.c-inline').forEach(e=>e.style.display=S.type==='completed'?'inline':'none');
  document.querySelectorAll('label [data-only=proposal]').forEach(e=>e.style.display=S.type==='proposal'?'inline':'none');
  $('sampleNote').hidden=!S.sample;$('leftBox').hidden=!S.left;
- {const any=!S.sample&&['title','context','innov','rq','results','abstract'].some(k=>S[k].trim());$('startedNow').textContent=any?`Your work on this device was kept${S.title.trim()?': “'+S.title.trim()+'”':''}. Just continue below.`:'Continue a paper you began in Word, or work you saved from another phone or computer. Starting fresh? Go straight to the form below.'}
+ {const any=!S.sample&&['title','context','innov','rq','results','abstract'].some(k=>S[k].trim());$('startedNow').textContent=any?`Your work on this device was kept${S.title.trim()?': “'+S.title.trim()+'”':''}. Just continue below.`:'Continue a paper you began in Word, PDF or Excel, or work you saved from another phone or computer. Starting fresh? Go straight to the form below.'}
  logos();lists()}
 function logos(){for(const[k,id,t]of[['logoL','picL','Left'],['logoR','picR','Right']]){const el=$(id);el.textContent='';if(goodImg(S.hdr[k])){const i=new Image();i.src=S.hdr[k];i.alt='';el.append(i)}else el.textContent=t}}
 const inp=(l,i,f,ph,extra='')=>`<input data-list="${l}" data-i="${i}" data-f="${f}" placeholder="${ph}" aria-label="${ph}" value="${esc(S[l][i][f])}" ${extra}>`;
@@ -838,7 +838,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='imno'){IMP=null;$('imp').close()}
  else if(a==='imgo')applyImport();
  else if(a==='imsplit'){const i=+b.dataset.i;IMP.title=$('imT').value;IMP.type=$('imK').value;IMP.res=$('imR').value.split('\n').filter(l=>l.trim()).map(l=>({name:l,pos:''}));const t=$('impBody').scrollTop;IMP.blocks.splice(i,1,...splitBlock(IMP.blocks[i]));drawImport();$('impBody').scrollTop=t}
- else if(a==='undoimp'){S=merge(JSON.parse(undoImp));undoImp=null;$('undoImp').hidden=true;fillFields();save();preview();toast('The Word import was undone.')}
+ else if(a==='undoimp'){S=merge(JSON.parse(undoImp));undoImp=null;$('undoImp').hidden=true;fillFields();save();preview();toast('The import was undone.')}
  else if(a==='leftdone'){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Click again to remove this text';setTimeout(()=>{b.textContent='I’m done with this text';delete b.dataset.arm},4000);return}S.left='';b.textContent='I’m done with this text';delete b.dataset.arm;fillFields();save()}
  else if(a==='setup'){const{hdr,fmt,heads,sig,order,off}=S,own=S.own.filter(o=>!o.imp);saveFile('Pook Saliksik setup - '+((S.hdr.school||S.hdr.division||'School').replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'School')+'.json',JSON.stringify({kind:'setup',v:1,hdr,fmt,heads,sig,order,off,own},null,1),'application/json','Setup saved. Teachers open this file with Open backup to load your school, signatories and format.')}
  else if(a==='resethead'){S.heads=headDefaults();S.off={};S.fmt.decl=true;S.order={};S.own=S.own.filter(o=>(S.xt[o.id]||'').trim());fixOrder(S);fillFields();save();preview();toast(S.own.length?'Outline restored. Your own sections that have text were kept.':'Outline restored.')}
@@ -897,6 +897,10 @@ function matchHead(t,loose){const k=headKey(t);if(!k)return null;
 const kids=(e,n)=>[...e.children].filter(c=>c.localName===n),kid=(e,n)=>e&&kids(e,n)[0],att=(e,n)=>{if(!e)return null;for(const a of e.attributes)if(a.localName===n)return a.value;return null};
 const on=e=>!!e&&!/^(0|false|off)$/.test(att(e,'val')||'');
 async function shrink(blob){const u=URL.createObjectURL(blob);try{const m=await loadImg(u),k=Math.min(1,1100/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return{src:c.toDataURL('image/jpeg',.74),w:c.width,h:c.height}}finally{URL.revokeObjectURL(u)}}
+function chartFrom(x,ref){const pa=x&&[...x.getElementsByTagName('*')].find(e=>/^(bar|line)(3D)?Chart$/.test(e.localName));if(!pa)return null;
+  const pts=e=>{let o=[];if(e)for(const p of e.getElementsByTagName('*'))if(p.localName==='pt')o[+p.getAttribute('idx')]=(kid(p,'v')||{}).textContent||'';if(e&&!o.length&&ref){const f=[...e.getElementsByTagName('*')].find(p=>p.localName==='f');if(f)o=ref(f.textContent)}return o},ser=kids(pa,'ser').slice(0,4);if(!ser.length)return null;
+  const cat=pts(kid(ser[0],'cat')),V=ser.map(q=>pts(kid(q,'val'))),n=Math.min(40,Math.max(cat.length,...V.map(q=>q.length)));
+  return cleanFig({kind:pa.localName.startsWith('line')?'line':'bar',series:ser.map(q=>pts(kid(q,'tx'))[0]||(kid(q,'tx')&&kid(kid(q,'tx'),'v')||{}).textContent||''),rows:Array.from({length:n},(_,i)=>[cat[i]||'',...V.map(q=>q[i]===undefined||q[i]===''?'':String(+(+q[i]).toFixed(4)))])})}
 async function readDocx(buf){
  const z=await unzip(buf),d=await z.xml('word/document.xml');if(!d)throw new Error('docx');
  const rel={},rx=await z.xml('word/_rels/document.xml.rels');if(rx)for(const r of rx.documentElement.children)rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/word\//,'').replace(/^\.\//,'');
@@ -904,10 +908,7 @@ async function readDocx(buf){
  const sty=(id,f)=>{for(let i=0;id&&ST[id]&&i<9;i++,id=ST[id].base){const v=f(ST[id]);if(v!==null&&v!==undefined&&v!==false)return v}return null};
  const NF={},nx=await z.xml('word/numbering.xml');if(nx){const ab={};for(const a of kids(nx.documentElement,'abstractNum')){const L={};for(const l of kids(a,'lvl'))L[att(l,'ilvl')]=att(kid(l,'numFmt'),'val');ab[att(a,'abstractNumId')]=L}for(const n of kids(nx.documentElement,'num'))NF[att(n,'numId')]=ab[att(kid(n,'abstractNumId'),'val')]||{}}
  const cnt={},lost={img:0,chart:0};
- async function chartFig(id){const x=await z.xml('word/'+rel[id]);const pa=x&&[...x.getElementsByTagName('*')].find(e=>/^(bar|line)(3D)?Chart$/.test(e.localName));if(!pa)return null;
-  const pts=e=>{const o=[];if(e)for(const p of e.getElementsByTagName('*'))if(p.localName==='pt')o[+p.getAttribute('idx')]=(kid(p,'v')||{}).textContent||'';return o},ser=kids(pa,'ser').slice(0,4);if(!ser.length)return null;
-  const cat=pts(kid(ser[0],'cat')),V=ser.map(q=>pts(kid(q,'val'))),n=Math.min(40,Math.max(cat.length,...V.map(q=>q.length)));
-  return cleanFig({kind:pa.localName.startsWith('line')?'line':'bar',series:ser.map(q=>pts(kid(q,'tx'))[0]||(kid(q,'tx')&&kid(kid(q,'tx'),'v')||{}).textContent||''),rows:Array.from({length:n},(_,i)=>[cat[i]||'',...V.map(q=>q[i]===undefined||q[i]===''?'':String(+(+q[i]).toFixed(4)))])})}
+ const chartFig=async id=>chartFrom(await z.xml('word/'+rel[id]));
  async function para(p){const pr=kid(p,'pPr'),sid=att(kid(pr,'pStyle'),'val'),name=(ST[sid]?.name||sid||'').toLowerCase(),sb=sty(sid,s=>s.b);let t='',tot=0,bold=0,caps=0;const im=[],ch=[];
   const go=e=>{for(const c of e.children){const n=c.localName;if(['del','moveFrom','Fallback','pPr','rPr','instrText','txbxContent'].includes(n))continue;
    if(n==='t'){const r=kid(c.parentNode,'rPr'),b=kid(r,'b'),x=c.textContent,q=x.trim().length;t+=x;tot+=q;if(b?on(b):sb)bold+=q;if(on(kid(r,'caps')))caps+=q}
@@ -934,7 +935,7 @@ async function readDocx(buf){
 function toBlocks(items){
  const B=[];let cur={head:'Title page and front pages',front:true,to:'skip',main:true,lvl:0,it:[]};B.push(cur);let hits=0;
  for(const q of items){
-  if(q.k==='p'){const t=q.t,isF=/^(table|figure|fig\.?)\s*\d/i.test(t),short=t.length<=110&&!/[?;,]$/.test(t),num=/^\s*([IVXL]{1,5}|[A-Za-z]|\d{1,2}(\.\d+)*)\s*[.)]\s+\S/.test(t),strong=q.lvl>0||q.bold||q.caps;
+  if(q.k==='p'){const t=q.t,isF=/^(table|figure|fig\.?)\s*\d/i.test(t),short=t.length<=110&&!/[?;,]$/.test(t),loose=q.plain&&t.length<=70&&!/[.!]$/.test(t)&&t.split(' ').every(w=>/^[^a-z]/.test(w)||/^(of|the|and|or|in|for|to|on|with|a|an|from)$/.test(w))&&!!matchHead(t,true),num=/^\s*([IVXL]{1,5}|[A-Za-z]|\d{1,2}(\.\d+)*)\s*[.)]\s+\S/.test(t),strong=q.lvl>0||q.bold||q.caps||loose;
    if(!q.toc&&!isF&&short){let m=matchHead(t,strong&&t.length<=90);
     if(m&&!strong&&!num&&!/^[A-Z]/.test(t))m=null;
     const L=q.lvl||(q.caps||/^\s*[IVXL]{1,5}\s*[.)]/.test(t)?1:2);
@@ -958,6 +959,7 @@ function toBlocks(items){
 const splitBlock=b=>b.it.map((q,i)=>({head:i?'':b.head,to:i?'same':b.to,main:b.main,lvl:b.lvl,it:[q]}));
 function guessFront(it){const P=it.filter(q=>q.k==='p').slice(0,45),bad=/republic of the|department of education|^region|division|district|elementary school|high school|integrated school|submitted|presented|partial fulfil|school year|research (proposal|theme)|completed action research|^action research$|^by:?$|^\W*$|_{3,}/i;
  let i=P.findIndex(q=>/^title$/.test(q.name)&&!bad.test(q.t));if(i<0){let best=0;P.forEach((q,j)=>{const n=q.t.split(' ').length;if(n>=5&&n<=45&&(q.bold||q.caps)&&!bad.test(q.t)&&n>best){best=n;i=j}})}
+ {const hs=P.filter(q=>q.h).map(q=>q.h);if(hs.length){const mx=Math.max(...hs),md=[...hs].sort((a,b)=>a-b)[hs.length>>1];if(mx>md*1.15){const j=P.findIndex(q=>q.h===mx&&!bad.test(q.t)&&q.t.split(' ').length>3);if(j>=0)i=j}}}
  let title='';if(i>=0){title=P[i].t;for(let j=i+1;j<P.length&&j<i+4&&P[j].bold===P[i].bold&&P[j].caps===P[i].caps&&P[j].t.split(' ').length>1&&!bad.test(P[j].t)&&!/,|\b[A-Z]\.\s/.test(P[j].t);j++)title+=' '+P[j].t}
  title=title.replace(/^(research )?title\s*:\s*/i,'').replace(/^[“"]|[”"]$/g,'').trim();
  const res=[];const s=P.findIndex((q,j)=>j>i&&/^(by|researchers?|proponents?|prepared by|authors?|submitted by)\s*:?$/i.test(q.t)),pos=/teacher|principal|head|supervisor|instructor|superintendent|specialist|coordinator|researcher/i;
@@ -965,50 +967,41 @@ function guessFront(it){const P=it.filter(q=>q.k==='p').slice(0,45),bad=/republi
  return{title,res}}
 let IMP=null,undoImp=null;
 const countOf=b=>{const c={p:0,t:0,img:0,chart:0};b.it.forEach(q=>c[q.k]+=q.k==='img'?q.imgs.length:1);const w=(n,a,z)=>n?n+' '+(n>1?z:a):'';return[w(c.p,'line of text','lines of text'),w(c.t,'table','tables'),w(c.img,'photo','photos'),w(c.chart,'graph','graphs')].filter(Boolean).join(' · ')||'heading only'};
-function drawImport(){const I=IMP,L=[['aside','Not sure: keep it aside'],['skip','Leave it out'],['own','Make it its own section'],...TARGETS];
- $('impBody').innerHTML=`<p class="hint" style="margin-top:0">${I.hits?`${I.hits} part${I.hits>1?'s':''} recognized. Check where each one goes, then press Fill in my research.`:'No headings were recognized, so choose where each piece goes. Pieces marked “Same as the part above” follow the last one you set.'}${I.lost.img?` ${I.lost.img} picture${I.lost.img>1?'s':''} could not be read and must be added by hand.`:''}${I.lost.chart?` ${I.lost.chart} Word graph${I.lost.chart>1?'s':''} could not be read; retype the numbers in Part 4.`:''}</p>
-<div class="f"><label for="imT">Research title</label><textarea id="imT" rows="2">${esc(I.title)}</textarea></div>
+function drawImport(){const I=IMP,L=[['aside','Not sure: keep it aside'],['skip','Leave it out'],['own','Make it its own section'],['tbl','Table in Results (Context in a proposal)'],['gbar','Bar graph from this table'],['gline','Line graph from this table'],...TARGETS];
+ $('impBody').innerHTML=`<p class="hint" style="margin-top:0">${I.bad.length?esc(I.bad.join(' '))+' ':''}${I.hits?`${I.hits} part${I.hits>1?'s':''} recognized. Check where each one goes, then press Fill in my research.`:'No headings were recognized, so choose where each piece goes. Pieces marked “Same as the part above” follow the last one you set.'}${I.lost.img?` ${I.lost.img} picture${I.lost.img>1?'s':''} could not be brought in. Add them in Part 4.`:''}${I.lost.chart?` ${I.lost.chart} graph${I.lost.chart>1?'s':''} could not be read; retype the numbers in Part 4.`:''}</p>
+${I.mine?`<div class="f"><label for="imM">Your form already has content</label><select id="imM"><option value="add">Add to what I have</option><option value="new"${I.add?'':' selected'}>Replace it with this</option></select></div>`:''}<div class="f"><label for="imT">Research title</label><textarea id="imT" rows="2">${esc(I.title)}</textarea></div>
 <div class="f"><label for="imR">Researchers</label><small>One per line: name, then a comma and the position.</small><textarea id="imR" rows="2">${esc(I.res.map(r=>r.name+(r.pos?', '+r.pos:'')).join('\n'))}</textarea></div>
 <div class="f"><label for="imK">Kind of research</label><select id="imK"><option value="proposal">Proposal</option><option value="completed"${I.type==='completed'?' selected':''}>Completed</option></select></div>
-<span class="lbl">Parts found in your Word file</span>`+I.blocks.map((b,i)=>{const t=b.it.map(q=>q.k==='p'?q.t:q.k==='t'?'[Table] '+q.rows.slice(0,2).map(r=>r.join(' | ')).join(' / '):q.k==='img'?'[Photo] '+(q.cap||''):'[Graph] '+(q.cap||'')).join(' ');
-  return`<div class="figc ${b.to==='aside'?'ask':''}">${b.head?`<b class="ih">${esc(b.head)}</b>`:''}<p class="ip">${esc(t.slice(0,170))}${t.length>170?'…':''}</p><label class="fl">${countOf(b)}<select data-im="${i}">${opt(i?[['same','Same as the part above'],...L]:L,b.to)}</select></label>${b.it.length>1?`<button type="button" class="btn sm" data-act="imsplit" data-i="${i}">Split into pieces</button>`:''}</div>`}).join('')}
-async function openWord(f){
- try{const b=await f.arrayBuffer(),h=new Uint8Array(b.slice(0,4));
-  if(h[0]===0xD0)return toast('This is an old .doc file. Open it in Word, save it as .docx, then try again.',7000);
-  if(h[0]===0x25)return toast('This is a PDF. Use the original Word file (.docx) instead.',7000);
-  if(h[0]!==0x50)return toast('That is not a Word .docx file.',5000);
-  if(typeof DecompressionStream==='undefined')return toast('This browser is too old to read Word files. Update it, or use Chrome.',7000);
-  toast('Reading your Word file…',20000);const r=await readDocx(b);if(!r.items.length)throw new Error('empty');
-  const g=toBlocks(r.items),fr=guessFront(g.front),has=k=>g.blocks.some(x=>x.to===k&&x.it.length);
-  IMP={...g,...fr,lost:r.lost,type:has('results')||has('reflection')||has('abstract')&&has('fin')?'completed':'proposal'};
-  $('toast').classList.remove('on');drawImport();$('imp').showModal();$('impBody').scrollTop=0
- }catch(e){console.error(e);toast('That Word file could not be read. Open it in Word, save it again as .docx, then try once more.',7000)}}
+<span class="lbl">Parts found</span>`+I.blocks.map((b,i)=>{const t=b.it.map(q=>q.k==='p'?q.t:q.k==='t'?'[Table] '+q.rows.slice(0,2).map(r=>r.join(' | ')).join(' / '):q.k==='img'?'[Photo] '+(q.cap||''):'[Graph] '+(q.cap||'')).join(' ');
+  return`<div class="figc ${b.to==='aside'?'ask':''}">${b.file?`<small style="color:var(--mute)">${esc(b.file)}</small>`:''}${b.head?`<b class="ih">${esc(b.head)}${b.sheet&&b.sheet!==b.head?' <span style="font-weight:400">(sheet '+esc(b.sheet)+')</span>':''}</b>`:''}<p class="ip">${esc(t.slice(0,170))}${t.length>170?'…':''}</p><label class="fl">${countOf(b)}<select data-im="${i}">${opt((i?[['same','Same as the part above'],...L]:L).filter(([k])=>!/^(tbl|gbar|gline)$/.test(k)||b.it.some(q=>q.k==='t')),b.to)}</select></label>${b.it.length>1?`<button type="button" class="btn sm" data-act="imsplit" data-i="${i}">Split into pieces</button>`:''}</div>`}).join('')}
 function tableRows(rows,kind){const H=rows[0].map(c=>c.toLowerCase()),at=(...r)=>{for(const x of r){const i=H.findIndex(c=>x.test(c));if(i>=0)return i}return-1},g=(r,i)=>i<0?'':(r[i]||'').trim();
  if(kind==='wp'){const a=at(/activit/,/task|phase|step/),t=at(/time|date|schedule|month|duration|when/),w=at(/person|responsible|involved|who/),o=at(/output|outcome|result|expected/),hdr=a>=0||t>=0,A=a<0?0:a;
   return(hdr?rows.slice(1):rows).filter(r=>g(r,A)).map(r=>({act:g(r,A),time:t>=0?g(r,t):hdr?H.map((h,i)=>i!==A&&i!==w&&i!==o&&g(r,i)?rows[0][i]:'').filter(Boolean).join(', '):g(r,1),who:w>=0?g(r,w):hdr?'':g(r,2),out:o>=0?g(r,o):hdr?'':g(r,3)}))}
  const it=at(/particular|item|material|description|activit|expense/),q=at(/qty|quantity|no\. of|number/),uc=at(/(unit|per).*(cost|price)|price|(cost|price).*(unit|per)/),u=H.findIndex((c,i)=>i!==uc&&/unit/.test(c)),am=at(/amount|total|estimated cost|cost/),hdr=it>=0||am>=0,T=it<0?0:it;
  return(hdr?rows.slice(1):rows).filter(r=>g(r,T)&&!r.some(c=>/^(sub|grand )?-?\s*total\b/i.test(c.trim()))).map(r=>{const amt=num(am>=0&&am!==uc?g(r,am):g(r,r.length-1)),Q=num(g(r,q));return uc>=0?{item:g(r,T),qty:g(r,q)||'1',unit:g(r,u),uc:String(num(g(r,uc)))}:{item:g(r,T),qty:Q?String(Q):'1',unit:g(r,u),uc:String(+(amt/(Q||1)).toFixed(2))}})}
 function applyImport(){
- undoImp=JSON.stringify(S);const I=IMP,keep={sy:S.sy,date:S.date,theme:S.theme},SEC={abstract:0,keywords:0,ack:0,wp:'wp',cost:'cost',refs:'refs',fin:'fin',rq:'rq'};freshResearch();Object.assign(S,keep);S.type=$('imK').value;S.title=$('imT').value.replace(/\s+/g,' ').trim();
- const rs=$('imR').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const c=l.lastIndexOf(',');const j=/,\s*(Ph\.?D|Ed\.?D|MA\w*|LPT|MAEd|DPA|Jr\.?|EdD)\.?$/i.test(l);return c>0&&!j?{name:l.slice(0,c).trim(),pos:l.slice(c+1).trim()}:{name:l,pos:''}});if(rs.length)S.res=rs;
- const T={},left=[],figs=[],wp=[],cost=[],ap=[];let prev='aside',anchor=0;const isF=k=>FP.includes(k)||isX(k);const add=(k,l)=>(T[k]??=[]).push(l),row=r=>r.map(c=>c.replace(/[\t\n]/g,' ')).join('\t'),FP=PLACES.map(p=>p[0]);
+ undoImp=JSON.stringify(S);const I=IMP,keep={sy:S.sy,date:S.date,theme:S.theme},SEC={abstract:0,keywords:0,ack:0,wp:'wp',cost:'cost',refs:'refs',fin:'fin',rq:'rq'};if(!I.add){freshResearch();Object.assign(S,keep)}S.type=$('imK').value;S.title=$('imT').value.replace(/\s+/g,' ').trim();
+ const rs=$('imR').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const c=l.lastIndexOf(',');const j=/,\s*(Ph\.?D|Ed\.?D|MA\w*|LPT|MAEd|DPA|Jr\.?|EdD)\.?$/i.test(l);return c>0&&!j?{name:l.slice(0,c).trim(),pos:l.slice(c+1).trim()}:{name:l,pos:''}});if(rs.length)S.res=rs;const seed=t=>(t||'').split('\n').filter(l=>l.trim());
+ const T={},left=seed(S.left),figs=[...S.figs],wp=S.wp.filter(w=>Object.values(w).some(v=>String(v).trim())),cost=S.cost.filter(c=>c.item.trim()),ap=seed(S.appx);for(const k of['abstract','ack','context','innov','rq','part','gather','analysis','ethics','results','reflection','dissem','refs','fin','keywords']){const q=seed(S[k]);if(q.length)T[k]=q}const RES=S.type==='completed'?'results':'context';let prev='aside',anchor=0,costNote=false;const isF=k=>FP.includes(k)||isX(k);const add=(k,l)=>(T[k]??=[]).push(l),row=r=>r.map(c=>c.replace(/[\t\n]/g,' ')).join('\t'),FP=PLACES.map(p=>p[0]);
  const anyApp=I.blocks.some(b=>b.to==='appx'&&/^(appendix|annex|attachment) [a-z0-9]{1,3}( |$)/.test(headKey(b.head)));
  for(const b of I.blocks){let to=b.to==='same'?prev:b.to;
   if(to==='own'){const t=b.head.replace(/^\s*(?:(?:chapter|part|section)\s+[ivxl\d]+\s*[.:–-]*|(?:[ivxl]{1,5}|[a-z]|\d{1,2}(?:\.\d+)*)\s*[.)])\s*/i,'').replace(/\s*:$/,'').trim(),o=newOwn(b.front?'':t,true);fixOrder(S);for(const ty of['proposal','completed']){const L=S.order[ty].filter(x=>x!==o.id),i=anchor?L.indexOf(anchor):-1;L.splice(i+1,0,o.id);S.order[ty]=L}to=o.id;b.main=true}
-  prev=to;if(to==='skip')continue;{const z=isX(to)?to:to in SEC?SEC[to]:PART[to]?.[0];if(z!==undefined)anchor=z}
+  prev=to;if(to==='skip')continue;
+  if(/^(tbl|gbar|gline)$/.test(to)){for(const q of b.it){if(q.k==='t'&&to!=='tbl'){const g=tableFigs(q.rows,to==='gbar'?'bar':'line',b.head,RES);if(g)figs.push(g);else{add(RES,'# '+b.head);q.rows.forEach(r=>add(RES,row(r)))}}else if(q.k==='t'){const n=(T[RES]||[]).filter(l=>/^table\s+\d/i.test(l)).length;add(RES,/^table\s*\d/i.test(b.head)?b.head:`Table ${n+1}. ${b.head}`);q.rows.forEach(r=>add(RES,row(r)+(r.length<2?'\t':'')))}else if(q.k==='p')add(RES,(q.pre||'')+q.t);else figs.push(cleanFig({...(q.fig||{kind:'photo',imgs:q.imgs}),cap:q.cap||'',place:RES}))}(b.notes||[]).forEach(t=>add(RES,t));continue}
+  if(b.notes?.length)left.push('',b.head+':',...b.notes);{const z=isX(to)?to:to in SEC?SEC[to]:PART[to]?.[0];if(z!==undefined)anchor=z}
   if(to==='aside'){if(b.head&&!b.front)left.push('',b.head)}
   let ai=-1;if(to==='appx'){const hk=headKey(b.head),m=/^(appendix|annex|attachment) [a-z0-9]{1,3}( |$)/.test(hk);if(m){let t=b.head.replace(/^\s*(appendix|annex|attachment)\s+[a-z0-9]{1,3}\s*[.:–—-]*\s*/i,'').trim();if(!t){const q=b.it.find(q=>q.k==='p');t=q?q.t:b.head;if(q)b.it=b.it.filter(x=>x!==q)}ap.push(t);ai=ap.length-1}
     else if(!anyApp){b.it=b.it.filter(q=>{if(q.k==='p'&&q.t.length<=90){ap.push(q.t.replace(/^\s*(appendix|annex)?\s*[A-Z0-9]{1,2}\s*[.:)–-]+\s*/i,''));return false}return true});ai=ap.length-1}else ai=ap.length-1}
   else if(isF(to)&&b.head&&!b.main)add(to,'# '+b.head);
   const qs=to==='rq'&&b.it.some(q=>q.k==='p'&&/\?$/.test(q.t));
   for(const q of b.it){
-   if(q.k==='img'||q.k==='chart'){const ok=isF(to),f=cleanFig({...(q.fig||{kind:'photo',imgs:q.imgs,size:q.imgs.length>1?'l':'m'}),cap:q.cap||'',place:ok?to:ai>=0?'app:'+ai:S.type==='completed'?'results':'context'});if(ok){const n=(T[to]||[]).filter(isPara).length;f.after=n?String(n):''}figs.push(f);continue}
+   if(q.k==='img'||q.k==='chart'){const ok=isF(to),f=cleanFig({...(q.fig||{kind:'photo',imgs:q.imgs,size:q.imgs.length>1?'l':'m'}),cap:q.cap||'',place:ok?to:ai>=0?'app:'+ai:RES});if(ok){const n=(T[to]||[]).filter(isPara).length;f.after=n?String(n):''}figs.push(f);continue}
    if(q.k==='t'){if(to==='wp')wp.push(...tableRows(q.rows,'wp'));else if(to==='cost')cost.push(...tableRows(q.rows,'cost'));else if(to==='aside'||to==='appx'||to==='rq'||to==='keywords')left.push(...q.rows.map(row));else q.rows.forEach(r=>add(to,row(r)+(r.length<2?'\t':'')));continue}
    const plain=['refs','rq','keywords','wp'].includes(to),tx=(plain?'':q.pre||'')+q.t;
    if(to==='aside'||to==='appx')left.push(tx);
    else if(to==='rq'){if(q.sub||qs&&!/\?$/.test(q.t)||!qs&&/:$/.test(q.t)){if(!/seeks?|sought|answer|aims?/i.test(q.t)||q.t.length>220)left.push('',b.head+':',q.t)}else add(to,q.t)}
    else if(to==='wp')wp.push({act:q.t,time:'',who:'',out:''});
-   else if(to==='cost'){const m=q.t.match(/source of funds?\s*:\s*(.+)/i);if(m)S.fund=m[1];else left.push('','Cost estimates:',tx)}
+   else if(to==='cost'){const m=q.t.match(/source of funds?\s*:\s*(.+)/i);if(m)S.fund=m[1];else{if(!costNote)left.push('','Cost estimates:');costNote=true;left.push(tx)}}
    else if(to==='keywords')add(to,q.t);
    else if(q.sub&&isF(to))add(to,'# '+q.t);
    else add(to,tx)}}
@@ -1016,8 +1009,120 @@ function applyImport(){
  for(const o of S.own)if(T[o.id])S.xt[o.id]=T[o.id].join('\n');
  S.keywords=(T.keywords||[]).join(', ').replace(/^key ?words\s*:?\s*/i,'');if(wp.length)S.wp=wp;if(cost.length)S.cost=cost;S.appx=ap.join('\n');S.figs=figs;S.left=left.join('\n').replace(/\n{3,}/g,'\n\n').trim();
  IMP=null;$('imp').close();fillFields();save();preview();$('undoImp').hidden=false;$('started').scrollIntoView({block:'start'});toast(S.left?'Filled in. Some text was kept aside for you to place.':'Filled in. Check each part, then continue writing.',6000)}
-$('wordFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openWord(f)});
-document.addEventListener('change',e=>{const i=e.target.dataset.im;if(i!==undefined&&IMP)IMP.blocks[+i].to=e.target.value,e.target.closest('.figc').classList.toggle('ask',e.target.value==='aside')});
+/* ---------- other files: PDF, Excel, old Word, text ---------- */
+const LIBS={xlsx:['xlsx@0.18.5/dist/xlsx.full.min.js','sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'],pdf:['pdfjs-dist@3.11.174/legacy/build/pdf.min.js','sha384-OemFRmhjDZwhIKuUld0HJozkF2YErsgDaCL41trxGQZt4/WgnopJQqQl2DvDZ07Z']},CDN='https://cdn.jsdelivr.net/npm/',libP={};
+const lib=n=>libP[n]??=new Promise((ok,no)=>{const e=document.createElement('script');e.src=CDN+LIBS[n][0];e.integrity=LIBS[n][1];e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>{delete libP[n];e.remove();no(new Error('say:Connect to the internet once so the app can load its reader for this kind of file, then try again.'))};document.head.append(e)});
+const say=t=>{throw new Error('say:'+t)};
+const P=(t,o={})=>({k:'p',name:'',lvl:0,pre:'',bold:false,caps:t.length>3&&t===t.toUpperCase()&&/[A-Z]{3}/.test(t),toc:/(\.{4,}|…{2,})\s*\d{0,3}\s*$/.test(t),t,...o});
+const lineP=(t,o={})=>{t=t.replace(/[ \u00a0\t]+/g,' ').trim();const m=t.match(/^[•▪●◦‣∙·\uf0b7\uf0a7➢✓-]\s*(\S.*)$/);if(m&&!/^-\d/.test(t))return P(m[1],{...o,pre:'- ',bold:false});const h=/^([IVX]{1,5})\.\s+\S/.test(t)&&t.length<100;return P(t,h?{...o,bold:true}:o)};
+const fixRows=rows=>{const n=Math.max(...rows.map(r=>r.length));return rows.map(r=>Array.from({length:n},(_,i)=>(r[i]||'').replace(/\s+/g,' ').trim()))};
+// old Word 97–2003 .doc
+async function readDoc(buf){await lib('xlsx');let c;try{c=XLSX.CFB.read(new Uint8Array(buf),{type:'array'})}catch(e){say('This old .doc file could not be opened. Open it in Word, save it as .docx, then try again.')}
+ const get=n=>{const f=XLSX.CFB.find(c,n);return f&&f.content?Uint8Array.from(f.content):null};
+ if(get('Workbook')||get('Book'))return null;
+ const w=get('WordDocument');if(!w)say('This file type could not be read. Save it as .docx, then try again.');const v=new DataView(w.buffer),fl=v.getUint16(10,true);if(fl&0x100)say('This Word file has a password. Remove the password first.');
+ const tb=get(fl&0x200?'1Table':'0Table'),fc=v.getUint32(0x1A2,true),ln=v.getUint32(0x1A6,true);if(!tb||!ln)say('This .doc file is too old. Open it in Word, save it as .docx, then try again.');
+ const q=new DataView(tb.buffer);let p=fc,x='';while(p<fc+ln&&tb[p]===1)p+=3+q.getUint16(p+1,true);const n=(q.getUint32(p+1,true)-4)/12;p+=5;const end=v.getUint32(0x4C,true),d8=new TextDecoder('windows-1252'),d16=new TextDecoder('utf-16le');
+ for(let i=0;i<n;i++){const a=q.getUint32(p+i*4,true),b=Math.min(end,q.getUint32(p+i*4+4,true));if(a>=b)break;const f=q.getUint32(p+(n+1)*4+i*8+2,true),z=f&0x40000000,o=z?(f&0x3fffffff)/2:f;x+=z?d8.decode(w.subarray(o,o+b-a)):d16.decode(w.subarray(o,o+2*(b-a)))}
+ let y='',dep=[];for(const ch of x){if(ch==='\x13')dep.push(1);else if(ch==='\x14'){if(dep.length)dep[dep.length-1]=0}else if(ch==='\x15')dep.pop();else if(!dep.includes(1))y+=ch}
+ const it=[];let cells=[];const pics=(y.match(/\x01/g)||[]).length;
+ const flush=()=>{if(!cells.length)return;const L=cells.length;let k=0;for(let m=2;m<=13&&!k;m++)if(L%m===0){let ok=true;for(let i=m-1;i<L;i+=m)if(cells[i]){ok=false;break}if(ok)k=m}
+  if(k>2){const R=[];for(let i=0;i<L;i+=k)R.push(cells.slice(i,i+k-1));it.push({k:'t',rows:fixRows(R)})}else cells.filter(Boolean).forEach(t=>it.push(lineP(t)));cells=[]};
+ const seg=y.replace(/[\x01\x02\x05\x08\xad]/g,'').replace(/\x1e/g,'-').replace(/\x1f/g,'').split(/([\x07\r\x0b\x0c\x0e])/);let buf2=[];
+ for(let i=0;i<seg.length;i+=2){const t=seg[i].trim(),m=seg[i+1];if(m==='\x07'){if(!cells.length&&buf2.length){buf2.forEach(a=>it.push(lineP(a)));buf2=[]}cells.push([...buf2,t].filter(Boolean).join(' '));buf2=[]}else{if(cells.length){const lead=t===''?0:1;if(lead){let j=i+2,near=false;for(;j<seg.length;j+=2){if(seg[j+1]==='\x07'){near=true;break}if(j>i+12)break}const rowOpen=(()=>{for(let k=2;k<=13;k++)if(cells.length%k===0){let ok=true;for(let z=k-1;z<cells.length;z+=k)if(cells[z]){ok=false;break}if(ok&&k>2)return false}return true})();if(near&&rowOpen){buf2.push(t);continue}flush()}else if(m==='\r'){continue}}if(t)it.push(lineP(t))}}
+ flush();buf2.forEach(a=>it.push(lineP(a)));return{items:it,lost:{img:pics,chart:0}}}
+// Excel and CSV
+async function readSheet(buf){await lib('xlsx');let wb;try{wb=XLSX.read(new Uint8Array(buf),{type:'array',cellFormula:false,cellHTML:false,cellStyles:false})}catch(e){say(/password|encrypt/i.test(e.message)?'This Excel file has a password. Remove the password first.':'This Excel file could not be read. Save it again as .xlsx, then try once more.')}
+ const B=[];wb.SheetNames.forEach((nm,si)=>{if(wb.Workbook?.Sheets?.[si]?.Hidden)return;const R=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,defval:'',blankrows:true}).slice(0,3000).map(r=>r.map(c=>String(c??'').replace(/\s+/g,' ').trim()));
+  let run=[],pre=[];const end=()=>{while(run.length&&run[0].filter(Boolean).length<2)pre.push(run.shift().find(Boolean));const tail=[];while(run.length&&run[run.length-1].filter(Boolean).length<2)tail.unshift(run.pop().find(Boolean));
+    if(run.length){const n=Math.max(...run.map(r=>r.length)),use=Array.from({length:n},(_,i)=>i).filter(i=>run.some(r=>r[i])),rows=run.map(r=>use.map(i=>r[i]||'')),h=pre.length?pre[pre.length-1]:'';
+      const hit=matchHead(nm,true)||pre.map(p=>matchHead(p,true)).find(Boolean),H=rows.slice(0,2).join(' ').toLowerCase();
+      let to=hit?hit.to:/activit/.test(H)&&/time|date|schedule|person|output/.test(H)?'wp':/(unit cost|unit price|quantity|qty)/.test(H)?'cost':'tbl';if(rows.length>45&&to!=='wp')to='skip';
+      B.push({head:h||nm,sheet:nm,to,main:true,lvl:1,it:[{k:'t',rows}],notes:[...pre.slice(0,-1),...tail].filter(Boolean)})}
+    else if(pre.length)B.push({head:nm,to:'aside',main:true,lvl:1,it:pre.map(t=>P(t))});run=[];pre=[]};
+  for(const r of R)r.some(Boolean)?run.push(r):end();end()});
+ const ref=f=>{const m=/^'?([^'!]+)'?!(.+)$/.exec((f||'').replace(/\$/g,''));if(!m||!wb.Sheets[m[1]])return[];return XLSX.utils.sheet_to_json(wb.Sheets[m[1]],{header:1,range:m[2],raw:true,defval:''}).flat().map(String)};
+ try{const z=await unzip(buf);for(let i=1;i<=30;i++){const x=await z.xml(`xl/charts/chart${i}.xml`);if(!x)continue;const f=chartFrom(x,ref);if(f&&hasFig(f)){const t=[...x.getElementsByTagName('*')].find(e=>e.localName==='title'),c=t?[...t.getElementsByTagName('*')].filter(e=>e.localName==='t').map(e=>e.textContent).join(''):'';B.push({head:c||'Excel graph',to:'results',main:true,lvl:1,it:[{k:'chart',fig:f,cap:c}]})}}}catch(e){}
+ return B}
+// PDF
+async function readPdf(buf){await lib('pdf');const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=CDN+'pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';let d;
+ try{d=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false,enableXfa:false}).promise}catch(e){say(e.name==='PasswordException'?'This PDF has a password. Remove the password first.':'This PDF could not be read. It may be damaged.')}
+ const N=Math.min(d.numPages,150),pages=[],lost={img:0,chart:0};let chars=0,npic=0;const seen={};
+ for(let i=1;i<=N;i++){if(i%5===0)toast(`Reading page ${i} of ${N}…`,20000);const pg=await d.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),ops=await pg.getOperatorList(),bf={},W=[];
+  const bold=f=>bf[f]??=(()=>{try{return/bold|black|heavy|semib|,bd/i.test(pg.commonObjs.get(f).name||'')}catch(e){return false}})();
+  for(const t of tc.items){if(!t.str||!t.str.trim())continue;const m=L.Util.transform(vp.transform,t.transform),h=Math.hypot(m[2],m[3])||10;if(Math.abs(m[1])>Math.abs(m[0])*.2)continue;W.push({s:t.str,x:m[4],y:m[5],x1:m[4]+t.width,h,b:bold(t.fontName)});chars+=t.str.trim().length}
+  W.sort((a,b)=>a.y-b.y||a.x-b.x);const G=[];for(const w of W){const g=G[G.length-1];if(g&&Math.abs(w.y-g.y)<Math.min(w.h,g.h)*.5)g.w.push(w);else G.push({y:w.y,h:w.h,w:[w]})}
+  const cut=(ws,k)=>{const c=[];for(const w of ws){const l=c[c.length-1],gap=l?w.x-l.x1:0;if(l&&gap<w.h*k){l.s+=(gap>w.h*.12&&!/\s$/.test(l.s)&&!/^\s/.test(w.s)?' ':'')+w.s;l.x1=Math.max(l.x1,w.x1)}else c.push({s:w.s,x:w.x,x1:w.x1})}return c};
+  const lines=G.map(g=>{g.w.sort((a,b)=>a.x-b.x);const c=cut(g.w,1.7);
+    if(c.length>1&&/^\s*([•▪●◦‣∙·\uf0b7\uf0a7➢✓-]|\(?\w{1,4}[.)])\s*$/.test(c[0].s)){c[1].s=c[0].s.trim()+' '+c[1].s;c[1].x=c[0].x;c.shift()}
+    const tot=g.w.reduce((n,w)=>n+w.s.length,0);return{y:g.y,h:Math.max(...g.w.map(w=>w.h)),c,soft:cut(g.w,.72),x:c[0].x,x1:c[c.length-1].x1,b:g.w.filter(w=>w.b).reduce((n,w)=>n+w.s.length,0)>tot*.9,t:c.map(q=>q.s.trim()).join(' ').replace(/\s+/g,' ').trim()}});
+  // pictures
+  const im=[];let M=[1,0,0,1,0,0];const st=[],O=L.OPS;for(let k=0;k<ops.fnArray.length&&npic<40;k++){const f=ops.fnArray[k],a=ops.argsArray[k];if(f===O.save)st.push(M);else if(f===O.restore)M=st.pop()||M;else if(f===O.transform)M=L.Util.transform(M,a);
+   else if(f===O.paintFormXObjectBegin){st.push(M);if(a[0])M=L.Util.transform(M,a[0])}else if(f===O.paintFormXObjectEnd)M=st.pop()||M;
+   else if(f===O.paintImageXObject||f===O.paintInlineImageXObject){const id=a[0],Z=L.Util.transform(vp.transform,M),w=Math.hypot(Z[0],Z[1]),h=Math.hypot(Z[2],Z[3]);if(w<70||h<50||w>vp.width*.97&&h>vp.height*.9)continue;if(typeof id==='string'){seen[id]=(seen[id]||0)+1;if(id.startsWith('g_')&&seen[id]>1)continue}
+    try{const o=typeof id==='string'?await new Promise((ok,no)=>{const S=id.startsWith('g_')?pg.commonObjs:pg.objs;setTimeout(no,4000);S.get(id,ok)}):id;const c=document.createElement('canvas');c.width=o.width;c.height=o.height;const g=c.getContext('2d');
+     if(o.bitmap)g.drawImage(o.bitmap,0,0);else{const D=g.createImageData(o.width,o.height),n=o.width*o.height;if(o.kind===3)D.data.set(o.data);else if(o.kind===2)for(let p=0,q=0;p<n;p++){D.data[p*4]=o.data[q++];D.data[p*4+1]=o.data[q++];D.data[p*4+2]=o.data[q++];D.data[p*4+3]=255}else throw 0;g.putImageData(D,0,0)}
+     const bl=await new Promise(r=>c.toBlob(r,'image/png'));im.push({y:Math.min(Z[5],Z[5]+Z[3]),pic:await shrink(bl)});npic++}catch(e){lost.img++}}}
+  pages.push({lines,im,h:vp.height,w:vp.width});pg.cleanup()}
+ if(chars<N*40)say('This PDF is a scan, so it has pictures of text and no real text. Upload it to Google Drive, open it with Google Docs, download it as Word (.docx), then bring that in.');
+ // running headers, footers, page numbers
+ const rep={};for(const p of pages)for(const l of new Set([...p.lines.slice(0,3),...p.lines.slice(-2)])){l.key=l.t.toLowerCase().replace(/\d+/g,'#');rep[l.key]=(rep[l.key]||0)+1}
+ for(const p of pages)p.lines=p.lines.filter(l=>!((l.y<p.h*.13||l.y>p.h*.88)&&(/^(page\s*)?[-–]?\s*(\d{1,3}|[ivxl]{1,6})\s*[-–]?(\s*of\s*\d+)?$/i.test(l.t)||l.key&&rep[l.key]>=Math.max(3,N*.5))));
+ const items=[];let par=null,inRefs=false;const shut=()=>{if(par){const q=lineP(par.t,{bold:par.b,h:par.h});items.push(q);if(q.t.length<90&&(q.bold||q.caps)){const m=matchHead(q.t,true);if(m)inRefs=m.to==='refs'}par=null}};const allR=pages.flatMap(p=>p.lines.map(l=>l.x1)).sort((a,b)=>a-b),docR=allR[Math.floor(allR.length*.97)]||0,isHd=q=>/^([IVX]{1,5}|[A-Z]|\d{1,2})\.\s/.test(q.t)&&q.b||q.t.length<90&&q.b&&!!matchHead(q.t,true);
+ for(const p of pages){const Ls=p.lines,right=docR,gaps=Ls.slice(1).map((l,i)=>l.y-Ls[i].y).filter(g=>g>4).sort((a,b)=>a-b),med=gaps[gaps.length>>1]||14;let im=[...p.im].sort((a,b)=>a.y-b.y),first=true;
+  for(let i=0;i<Ls.length;i++){const l=Ls[i];while(im.length&&im[0].y<l.y-l.h){shut();items.push({k:'img',imgs:[im.shift().pic]})}
+   const multi=q=>q&&q.c.length>1&&!/\.{4,}/.test(q.t);
+   if(multi(l)){let j=i+1;while(j<Ls.length&&(multi(Ls[j])||Ls[j].soft.length>2&&!/\.{4,}/.test(Ls[j].t)||Ls[j].y-Ls[j-1].y<=l.h*1.45&&Ls[j].c.length===1&&Ls[j].x1-Ls[j].x<(right-l.x)*.55&&!isHd(Ls[j])&&!/\.{4,}/.test(Ls[j].t))&&!(im.length&&im[0].y<Ls[j].y-Ls[j].h))j++;{const mg=Math.min(...Ls.slice(i+1,j).map((r,k)=>r.y-Ls[i+k].y));while(j>i+1&&!multi(Ls[j-1])&&Ls[j-1].soft.length<3&&(Ls[j-1].y-Ls[j-2].y>mg*1.15||/[.?!]$/.test(Ls[j-1].t)&&Ls[j-1].t.split(' ').length>3))j--}const R=Ls.slice(i,j);
+    if(R.filter(multi).length>1){const col=[];for(const r of R)r.c=r.soft;for(const q of R.filter(multi).flatMap(r=>r.c)){const hit=col.filter(k=>q.x<k.x1-1&&q.x1>k.x+1);if(hit.length){const k=hit[0];for(const o of hit){k.x=Math.min(k.x,o.x);k.x1=Math.max(k.x1,o.x1);if(o!==k)col.splice(col.indexOf(o),1)}k.x=Math.min(k.x,q.x);k.x1=Math.max(k.x1,q.x1)}else col.push({x:q.x,x1:q.x1})}col.sort((a,b)=>a.x-b.x);
+     if(col.length>1){shut();const gp=R.slice(1).map((r,k)=>r.y-R[k].y),mn=Math.min(...gp),uni=gp.every(g=>g<mn*1.2),rows=[];R.forEach((r,k)=>{const cs=Array(col.length).fill('');for(const q of r.c){let b=0,bo=-1e9;col.forEach((c,z)=>{const o=Math.min(c.x1,q.x1)-Math.max(c.x,q.x);if(o>bo){bo=o;b=z}});cs[b]=(cs[b]+' '+q.s).trim()}const pr=rows[rows.length-1],fill=cs.filter(Boolean).length;
+       if(pr&&(uni?!cs[0]&&fill<pr.filter(Boolean).length:gp[k-1]<mn*1.2&&(fill<col.length||!uni)))cs.forEach((c,z)=>{if(c)pr[z]=(pr[z]+' '+c).trim()});else rows.push(cs)});{let C=rows[0].length;for(let z=C-1;z>0;z--)if(!rows.some(r=>r[z]&&r[z-1])){rows.forEach(r=>{r[z-1]=r[z-1]||r[z];r.splice(z,1)})}}items.push({k:'t',rows:fixRows(rows)});i=j-1;first=false;continue}}}
+   const pv=Ls[i-1],mk=/^([•▪●◦‣∙·\uf0b7\uf0a7➢✓]|-\s|\(?(\d{1,2}|[a-zA-Z]|[ivxIVX]{1,4})[.)]\s)/.test(l.t);let join=false;
+   if(par&&!mk&&par.b===l.b&&Math.abs(par.h-l.h)<1&&!/\.{4,}/.test(l.t)){if(first)join=!/[.?!:]["”)]?$/.test(par.t)&&/^[a-z(]/.test(l.t);else if(pv&&l.y-pv.y<=med*1.35&&l.y-pv.y<=l.h*2.9){const wide=par.x1>right-(right-Math.min(l.x,par.x))*.17,dx=l.x-par.x,centered=Math.abs((l.x+l.x1)/2-(par.x+par.x1)/2)<4&&Math.abs(dx)>4;
+      join=wide&&!(dx>8&&!inRefs&&(par.n>1||/[.?!:]["”)]?$/.test(par.t)))&&!(dx<-8&&par.hang);if(!join&&centered&&l.b)join=true}}
+   if(join){par.t+=(/[A-Za-z]-$/.test(par.t)?'':' ')+l.t;if(par.n===1&&l.x>par.x+8)par.hang=true;par.n++;par.x=l.x;par.x1=l.x1}else{shut();par={t:l.t,b:l.b,h:l.h,x:l.x,x1:l.x1,n:1,hang:false}}
+   first=false}
+  for(const q of im){shut();items.push({k:'img',imgs:[q.pic]})}}
+ shut();
+ // leftovers of drawn graphs: loose axis numbers and labels just above a figure caption
+ for(let i=0;i<items.length;i++)if(items[i].k==='p'&&/^fig(ure|\.)?\s*\d+/i.test(items[i].t)){let j=i-1,n=0;const nu=t=>/^[\d.,\s%₱-]+$/.test(t);while(j>=0&&i-j<45){const q=items[j],pr=items[j-1];if(q.k==='img')break;if(q.k==='t'){if(pr?.k==='p'&&/^table\s*\d/i.test(pr.t))break;n+=2}else{if(nu(q.t))n++;else if(q.t.length>70||/[.?!:]$/.test(q.t)||q.bold)break}j--}if(n>=4){items.splice(j+1,i-j-1);i=j+1;lost.chart++}}
+ return{items,lost}}
+const plain=r=>{r.items.forEach(q=>{if(q.k==='p')q.plain=true});return r};
+const readText=t=>({items:t.replace(/\r\n?/g,'\n').split('\n').filter(l=>l.trim()).map(l=>lineP(l)),lost:{img:0,chart:0}});
+function readHtml(t){const d=new DOMParser().parseFromString(t,'text/html'),it=[];d.querySelectorAll('script,style,head').forEach(e=>e.remove());const go=e=>{for(const c of e.childNodes){if(c.nodeType===3){if(c.data.trim())it.push(lineP(c.data))}else if(c.nodeType===1){const g=c.tagName;if(g==='TABLE'){const R=[...c.rows].map(r=>[...r.cells].map(x=>x.textContent));if(R.length&&Math.max(...R.map(r=>r.length))>1)it.push({k:'t',rows:fixRows(R)});else R.flat().filter(x=>x.trim()).forEach(x=>it.push(lineP(x)))}
+   else if(/^(P|H[1-6]|LI|BLOCKQUOTE|PRE)$/.test(g)){const x=c.textContent.trim();if(x)it.push(lineP((g==='LI'?'- ':'')+x,{lvl:g[0]==='H'?+g[1]:0,bold:!!c.querySelector('b,strong')&&[...c.querySelectorAll('b,strong')].map(b=>b.textContent).join('').trim().length>=x.length*.9}))}else go(c)}}};go(d.body);return{items:it,lost:{img:0,chart:0}}}
+function readRtf(t){const skip=/^\{\\(\*|fonttbl|colortbl|stylesheet|info|pict|object|header|footer|listtable|listoverridetable|generator|themedata|rsidtbl)/;let o='',i=0,uc=1;const st=[];
+ while(i<t.length){const c=t[i];if(c==='{'){if(skip.test(t.substr(i,24))){let d=0;do{if(t[i]==='\\')i++;else if(t[i]==='{')d++;else if(t[i]==='}')d--;i++}while(d&&i<t.length);continue}st.push(uc);i++}else if(c==='}'){uc=st.pop()??1;i++}
+  else if(c==='\\'){const m=/^\\([a-z]+)(-?\d+)? ?|^\\'([0-9a-f]{2})|^\\([^a-z])/i.exec(t.substr(i,40));if(!m){i++;continue}i+=m[0].length;if(m[3])o+=new TextDecoder('windows-1252').decode(new Uint8Array([parseInt(m[3],16)]));else if(m[4])o+=m[4]==='~'?' ':/[\\{}]/.test(m[4])?m[4]:m[4]==='_'?'-':'';
+   else if(m[1]==='par'||m[1]==='line'||m[1]==='sect'||m[1]==='page')o+='\n';else if(m[1]==='cell')o+='\t';else if(m[1]==='row')o+='\x02\n';else if(m[1]==='tab')o+=' ';else if(m[1]==='bullet')o+='•';else if(m[1]==='endash')o+='–';else if(m[1]==='emdash')o+='—';else if(/^[lr]dblquote$/.test(m[1]))o+=m[1][0]==='l'?'“':'”';else if(/^[lr]quote$/.test(m[1]))o+=m[1][0]==='l'?'‘':'’';
+   else if(m[1]==='uc')uc=+m[2];else if(m[1]==='u'){o+=String.fromCharCode((+m[2]+65536)%65536);for(let k=0;k<uc;k++){const s=/^(\\'[0-9a-f]{2}|[^\\{}])/i.exec(t.substr(i,4));if(s)i+=s[0].length}}}
+  else{if(c!=='\r'&&c!=='\n')o+=c;i++}}
+ const it=[];let R=[];const fl=()=>{if(R.length){it.push({k:'t',rows:fixRows(R)});R=[]}};for(const l of o.split('\n')){if(l.includes('\x02'))R.push(l.replace('\x02','').split('\t').slice(0,-1));else if(l.trim()){fl();it.push(lineP(l))}}fl();return{items:it,lost:{img:(t.match(/\\pict/g)||[]).length,chart:0}}}
+async function readAny(f){const b=await f.arrayBuffer(),h=new Uint8Array(b.slice(0,8)),nm=f.name.replace(/\.[^.]*$/,''),ex=(f.name.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';if(!b.byteLength)say('That file is empty.');
+ if(/^image\//.test(f.type)||/^(jpe?g|png|webp|gif|bmp)$/.test(ex)){let q;try{q=await shrink(f)}catch(e){say('That picture could not be read. Use JPG or PNG.')}return{blocks:[{head:nm,to:'results',main:true,lvl:1,it:[{k:'img',imgs:[q]}]}],hits:1}}
+ const items=async r=>{if(!r.items.length)say('No text was found in that file.');const g=toBlocks(r.items),fr=guessFront(g.front);if(fr.title)g.blocks.forEach(b=>{if(!b.front)b.it=b.it.filter(q=>q.k!=='p'||headKey(q.t)!==headKey(fr.title))});return{...g,fr,lost:r.lost}};
+ const sheet=async()=>{const B=await readSheet(b);if(/^(csv|tsv)$/.test(ex))B.forEach(x=>{if(x.head==='Sheet1')x.head=nm;x.sheet=''});if(!B.length)say('No tables were found in that Excel file.');return{blocks:B,hits:B.filter(x=>!/^(skip|aside)$/.test(x.to)).length,sheet:true}};
+ if(h[0]===0x25&&h[1]===0x50)return items(await readPdf(b));
+ if(h[0]===0xD0&&h[1]===0xCF){const r=await readDoc(b);return r?items(plain(r)):sheet()}
+ if(h[0]===0x50&&h[1]===0x4B){if(typeof DecompressionStream==='undefined'&&!/^xls/.test(ex))say('This browser is too old to read Word files. Update it, or use Chrome.');
+  if(/^(xlsx|xlsm|xlsb|ods)$/.test(ex))return sheet();const z=await unzip(b);if(await z.bytes('xl/workbook.xml'))return sheet();if(!await z.bytes('word/document.xml'))say('This kind of file is not supported. Use Word, PDF, Excel, CSV, text or photos.');return items(await readDocx(b))}
+ let t=new TextDecoder('utf-8').decode(b);if(t.includes('\ufffd'))t=new TextDecoder(h[0]===0xFF?'utf-16le':'windows-1252').decode(b);
+ if(ex==='json'){const o=JSON.parse(t);say(o.kind==='setup'||o.hdr?'That is a backup or setup file. Use the Open a backup button for it.':'This kind of file is not supported.')}
+ if(/^\s*\{\\rtf/.test(t))return items(plain(readRtf(t)));
+ if(/^\s*(<!doctype html|<html|<\?xml[^>]*>\s*<html)/i.test(t))return items(readHtml(t));
+ if(/^(csv|tsv)$/.test(ex))return sheet();
+ if(/[\x00-\x08]/.test(t.slice(0,2000)))say('This kind of file is not supported. Use Word, PDF, Excel, CSV, text or photos.');
+ return items(plain(readText(t)))}
+async function openFiles(fs){const B=[],lost={img:0,chart:0},bad=[];let hits=0,fr=null,sheets=0;toast('Reading your file'+(fs.length>1?'s':'')+'…',60000);
+ for(const f of fs){try{const r=await readAny(f);if(fs.length>1)r.blocks.forEach(x=>x.file=f.name);B.push(...r.blocks);hits+=r.hits;if(r.sheet)sheets++;if(r.fr&&(!fr||!fr.title&&r.fr.title))fr=r.fr;if(r.lost){lost.img+=r.lost.img;lost.chart+=r.lost.chart}}catch(e){console.warn(e);bad.push((fs.length>1?f.name+': ':'')+(/^say:/.test(e.message)?e.message.slice(4):'That file could not be read. Save it again as .docx or .xlsx, then try once more.'))}}
+ $('toast').classList.remove('on');if(!B.length)return toast(bad.join(' '),9000);
+ const has=k=>B.some(x=>x.to===k&&x.it.length),mine=!S.sample&&(['title','abstract','context','innov','rq','part','gather','analysis','results','reflection','dissem','refs'].some(k=>S[k].trim())||S.figs.length>0||Object.values(S.xt).some(v=>v.trim()));
+ IMP={blocks:B,hits,lost,bad,mine,add:mine,found:{title:fr?.title||'',res:fr?.res||[],type:has('results')||has('reflection')||has('abstract')&&has('fin')?'completed':sheets||!fr?S.type:'proposal'}};impMode();drawImport();$('imp').showModal();$('impBody').scrollTop=0}
+function impMode(){const I=IMP,F=I.found,cur=S.res.filter(r=>r.name.trim());I.title=I.add&&S.title.trim()?S.title:F.title||(I.add?S.title:'');I.res=I.add&&cur.length?cur:F.res.length?F.res:cur;I.type=I.add?S.type:F.type}
+function tableFigs(rows,kind,cap,place){const num1=c=>val(c)!==null,n=rows[0].length,body=rows.slice(1),hdr=!rows[0].slice(1).some(num1),R=hdr?body:rows,cols=[];for(let i=1;i<n&&cols.length<4;i++)if(R.filter(r=>num1(r[i])).length>=R.length*.5)cols.push(i);
+ if(!cols.length)return null;return cleanFig({kind,cap,place,series:cols.map(i=>hdr?rows[0][i]:''),rows:R.filter(r=>r.some(Boolean)&&!/^(grand )?total$/i.test(r[0])).slice(0,40).map(r=>[r[0],...cols.map(i=>num1(r[i])?String(val(r[i])):'')])})}
+$('wordFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)openFiles(f)});
+
+document.addEventListener('change',e=>{if(e.target.id==='imM'&&IMP){IMP.add=e.target.value==='add';impMode();const t=$('impBody').scrollTop;drawImport();$('impBody').scrollTop=t;return}const i=e.target.dataset.im;if(i!==undefined&&IMP)IMP.blocks[+i].to=e.target.value,e.target.closest('.figc').classList.toggle('ask',e.target.value==='aside')});
 
 /* ---------- output ---------- */
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
