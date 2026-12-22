@@ -192,6 +192,40 @@ body[data-type=completed] [data-only=proposal]{display:none}
 </section>
 <main class="wrap">
 <div class="formcol">
+<style>
+.started{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.started h2{margin:0 0 4px;font-size:21px;font-weight:600}
+.started p{margin:0 0 12px;font-size:15px;color:var(--mute)}
+.started .acts+p{margin:12px 0 0;font-size:13.5px}
+.btn.go{background:var(--ink);color:var(--bg)}
+.left textarea{margin-bottom:10px}
+#imp{border:0;border-radius:18px;padding:0;width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+#imp::backdrop{background:rgba(9,21,42,.6)}
+#imp[open]{display:flex;flex-direction:column}
+#imp h2{margin:0;padding:18px 20px 10px;font-size:23px}
+#impBody{outline:0;overflow:auto;padding:4px 20px 8px;flex:1}
+#imp .foot{display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.ih{display:block;font-size:16px;overflow-wrap:anywhere}
+.ip{margin:3px 0 8px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.figc.ask{border-color:var(--org)}
+</style>
+ <section class="started" id="started" aria-label="Already started?">
+  <h2>Already started?</h2>
+  <p id="startedNow"></p>
+  <div class="acts">
+   <button type="button" class="btn sm go" data-act="wordin">Bring in my Word file</button>
+   <button type="button" class="btn sm" data-act="open">Open a backup</button>
+   <button type="button" class="btn sm" data-act="undoimp" id="undoImp" hidden>Undo the Word import</button>
+  </div>
+  <p>Your Word file (.docx) is read only on this device. You check where each part goes before anything is filled in.</p>
+  <input type="file" id="wordFile" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+ </section>
+ <section class="started left" id="leftBox" aria-label="Text kept aside" hidden>
+  <h2>Text kept aside from your Word file</h2>
+  <p>This is not printed. Copy what you need into the right box below, then remove the rest.</p>
+  <textarea id="leftTx" data-k="left" rows="8" aria-label="Text kept aside"></textarea>
+  <button type="button" class="btn sm" data-act="leftdone">I’m done with this text</button>
+ </section>
  <nav class="steps scroll" aria-label="Sections">
   <a href="#s-school">1 School &amp; signatories</a><a href="#s-details">2 Research details</a><a href="#s-content">3 Content</a><a href="#s-figs">4 Graphs &amp; photos</a><a href="#s-tables">5 Plan, costs &amp; references</a><a href="#s-preview">Preview</a>
  </nav>
@@ -205,7 +239,7 @@ body[data-type=completed] [data-only=proposal]{display:none}
 
  <fieldset id="s-school">
   <legend>1 · School &amp; signatories</legend>
-  <p class="hint">Set this once. It is remembered on this computer and used on every research you make. A division or district research coordinator can fill this in once, press <b>Save setup for teachers</b>, and give that file to every teacher, who opens it with <b>Open backup</b>.</p>
+  <p class="hint">Set this once. It is remembered on this computer and used on every research you make. The outline you choose in Part 3 is saved with it. A division or district research coordinator can fill this in once, press <b>Save setup for teachers</b>, and give that file to every teacher, who opens it with <b>Open backup</b>.</p>
   <div class="row2">
    <div class="f"><label for="h-region">Region</label><input id="h-region" data-k="hdr.region" list="regions" placeholder="Choose or type"><datalist id="regions"></datalist></div>
    <div class="f"><label for="h-division">Division</label><input id="h-division" data-k="hdr.division" placeholder="e.g. Schools Division of Aklan"></div>
@@ -241,12 +275,8 @@ body[data-type=completed] [data-only=proposal]{display:none}
    <div class="f"><label for="f-marg">Margins</label><select id="f-marg" data-k="fmt.marg"><option value="bind">1.5 in left for binding, 1 in others</option><option value="even">1 in all sides</option></select></div>
    <div class="f"><label for="f-num">Section numbering</label><select id="f-num" data-k="fmt.num"><option value="roman">I, II, III</option><option value="arabic">1, 2, 3</option><option value="none">No numbers</option></select></div>
   </div>
+  <div class="f"><label for="h-kind">Kind of study</label><input id="h-kind" data-k="hdr.kind" list="kinds" placeholder="Choose or type"><datalist id="kinds"><option value="Action Research"></option><option value="Basic Research"></option><option value="Case Study"></option><option value="Innovation Project"></option><option value="Feasibility Study"></option></datalist><small style="margin-top:5px">Used on the title page, approval sheet and declaration.</small></div>
   <div class="f"><label for="h-submit">Submitted to (title page)</label><input id="h-submit" data-k="hdr.submit" placeholder="e.g. Schools Division Research Committee"></div>
-  <label class="chk"><input type="checkbox" id="f-decl" data-k="fmt.decl"> Include the Declaration of Anti-Plagiarism and Absence of Conflict of Interest</label>
-  <details class="f heads"><summary>Section headings <span style="font-weight:400;color:var(--mute)">(change these if your division uses other names)</span></summary>
-   <div id="headList"></div>
-   <button type="button" class="btn sm" data-act="resethead">Restore the DepEd Order No. 16, s. 2017 headings</button>
-  </details>
   <div class="acts" style="margin:6px 0 14px"><button type="button" class="btn sm" data-act="setup">Save setup for teachers</button></div>
  </fieldset>
 
@@ -267,7 +297,25 @@ body[data-type=completed] [data-only=proposal]{display:none}
 
  <fieldset id="s-content">
   <legend>3 · Content</legend>
-  <p class="hint">Press Enter to start a new paragraph. Start a line with a dash (-) for a bullet. Paste a table straight from Excel or Word and it prints as a bordered table.</p>
+  <style>
+  .parts{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:0 0 16px;background:var(--field)}
+  .parts[open]{padding-bottom:14px}
+  .parts h3{font-size:16px;margin:14px 0 6px}
+  .prow{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+  .prow.sub{padding-left:26px}
+  .prow input[type=checkbox]{width:22px;height:22px;flex:none;margin:0 4px 0 0}
+  .prow input:not([type=checkbox]){flex:1;background:var(--card);padding:8px 10px}
+  .prow.no input:not([type=checkbox]){opacity:.55;text-decoration:line-through}
+  .prow span{flex:1;font-size:15px}
+  .mv{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;font-size:17px}
+  .mv:disabled{opacity:.35;cursor:default}
+  </style>
+  <details class="parts heads" id="partsBox"><summary>Choose, rename or rearrange the parts</summary>
+   <p class="hint">Untick a part to leave it out. Type to rename it. Use the arrows to move it. Your text is kept even when a part is hidden. Proposal and Completed each keep their own order.</p>
+   <div id="partList"></div>
+   <div class="acts" style="margin-top:10px"><button type="button" class="btn sm" data-act="ownadd">Add my own section</button><button type="button" class="btn sm" data-act="resethead">Restore the DepEd Order No. 16, s. 2017 outline</button></div>
+  </details>
+  <p class="hint">Press Enter to start a new paragraph. Start a line with a dash (-) for a bullet, or with # for a bold subheading. Paste a table straight from Excel or Word and it prints as a bordered table.</p>
   <div data-only="completed">
    <div class="f"><label for="c-abs">Abstract</label><small>150–250 words: the problem, the intervention, participants, method, main findings and conclusion.</small><textarea id="c-abs" data-k="abstract" rows="7"></textarea></div>
    <div class="f"><label for="c-kw">Keywords</label><input id="c-kw" data-k="keywords" placeholder="e.g. reading fluency, peer tutoring, phonics"></div>
@@ -285,6 +333,8 @@ body[data-type=completed] [data-only=proposal]{display:none}
    <div class="f"><label for="c-ref">Reflection</label><small>What you learned, your conclusions and recommendations.</small><textarea id="c-ref" data-k="reflection" rows="7"></textarea></div>
   </div>
   <div class="f"><label for="c-dis">Plans for dissemination and utilization</label><small>How results will be shared (LAC session, research congress) and used.</small><textarea id="c-dis" data-k="dissem" rows="5"></textarea></div>
+  <div id="ownList"></div>
+  <button type="button" class="btn sm" data-act="ownadd" style="margin-bottom:14px">Add my own section</button>
  </fieldset>
 
 <style>
@@ -351,6 +401,7 @@ body[data-type=completed] [data-only=proposal]{display:none}
  <div class="pvwrap" id="pvwrap"><div class="pvin" id="pvin"></div></div>
 </section>
 </main>
+<dialog id="imp" aria-labelledby="impH"><h2 id="impH">Check your Word file</h2><div id="impBody"></div><div class="foot"><button type="button" class="btn sm go" data-act="imgo">Fill in my research</button><button type="button" class="btn sm" data-act="imno">Cancel</button><span class="hint" style="margin:0;flex:1 1 200px">This replaces the research now in the form. You can undo it.</span></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <div id="printArea" class="doc"></div>
 <style id="printStyle">#printArea{display:none}</style>
@@ -367,11 +418,11 @@ const headDefaults=()=>Object.fromEntries(HEADS.map(([k,t])=>[k,t.replace(/ \((p
 const THEMES=['Teaching and Learning','Child Protection','Human Resource Development','Governance','Disaster Risk Reduction and Management (cross-cutting)','Gender and Development (cross-cutting)','Inclusive Education (cross-cutting)'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const now=new Date();
-const research=()=>({title:'',res:[{name:'',pos:''}],theme:THEMES[0],sy:(now.getMonth()>=5?now.getFullYear():now.getFullYear()-1)+'–'+(now.getMonth()>=5?now.getFullYear()+1:now.getFullYear()),date:MONTHS[now.getMonth()]+' '+now.getFullYear(),abstract:'',keywords:'',ack:'',context:'',innov:'',rq:'',part:'',gather:'',analysis:'',ethics:'',results:'',reflection:'',dissem:'',wp:[{act:'',time:'',who:'',out:''}],cost:[{item:'',qty:'',unit:'',uc:''}],fund:'School MOOE',refs:'',fin:'',appx:'',figs:[],sample:false});
+const research=()=>({title:'',res:[{name:'',pos:''}],theme:THEMES[0],sy:(now.getMonth()>=5?now.getFullYear():now.getFullYear()-1)+'–'+(now.getMonth()>=5?now.getFullYear()+1:now.getFullYear()),date:MONTHS[now.getMonth()]+' '+now.getFullYear(),abstract:'',keywords:'',ack:'',context:'',innov:'',rq:'',part:'',gather:'',analysis:'',ethics:'',results:'',reflection:'',dissem:'',wp:[{act:'',time:'',who:'',out:''}],cost:[{item:'',qty:'',unit:'',uc:''}],fund:'School MOOE',refs:'',fin:'',appx:'',figs:[],xt:{},left:'',sample:false});
 const defaults=()=>({v:1,type:'proposal',
- hdr:{region:'',division:'',district:'',school:'',address:'',sid:'',submit:'Schools Division Research Committee',logoL:'',logoR:''},
+ hdr:{region:'',division:'',district:'',school:'',address:'',sid:'',kind:'Action Research',submit:'Schools Division Research Committee',logoL:'',logoR:''},
  fmt:{paper:'folio',font:'Times New Roman',size:'12',sp:'1.5',decl:true,marg:'bind',num:'roman'},
- heads:headDefaults(),
+ heads:headDefaults(),order:{},off:{},own:[],
  sig:[{role:'Noted by:',name:'',pos:'School Head'},{role:'Recommending Approval:',name:'',pos:'Public Schools District Supervisor'},{role:'Approved:',name:'',pos:'Schools Division Superintendent'}],
  ...research()});
 const str=v=>typeof v==='string'||typeof v==='number'?String(v):'';
@@ -379,8 +430,20 @@ const cleanFig=f=>({kind:['bar','line','photo'].includes(f.kind)?f.kind:'bar',ca
  series:(Array.isArray(f.series)?f.series:['']).slice(0,4).map(str),rows:(Array.isArray(f.rows)?f.rows:[]).slice(0,40).map(r=>(Array.isArray(r)?r:[]).slice(0,5).map(str)),
  imgs:(Array.isArray(f.imgs)?f.imgs:[]).filter(m=>m&&goodImg(m.src)).map(m=>({src:m.src,w:+m.w||800,h:+m.h||600}))});
 function goodImg(u){return typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)}
-const merge=o=>{const d=defaults();if(!o||typeof o!=='object')return d;const n={...d,...o};n.hdr={...d.hdr,...(o.hdr||{})};n.fmt={...d.fmt,...(o.fmt||{})};n.heads={...d.heads,...(o.heads||{})};for(const k of['sig','res','wp','cost'])n[k]=Array.isArray(o[k])?o[k]:d[k];n.figs=(Array.isArray(o.figs)?o.figs:[]).filter(f=>f&&typeof f==='object').map(cleanFig);return n};
-let S=defaults();
+const merge=o=>{const d=defaults();if(!o||typeof o!=='object')return d;const n={...d,...o};n.hdr={...d.hdr,...(o.hdr||{})};n.fmt={...d.fmt,...(o.fmt||{})};n.heads={...d.heads,...(o.heads||{})};for(const k of['sig','res','wp','cost'])n[k]=Array.isArray(o[k])?o[k]:d[k];n.figs=(Array.isArray(o.figs)?o.figs:[]).filter(f=>f&&typeof f==='object').map(cleanFig);
+ n.own=(Array.isArray(o.own)?o.own:[]).filter(x=>x&&/^x\d+$/.test(x.id)).map(x=>({id:x.id,title:str(x.title),imp:!!x.imp}));n.off=Object.fromEntries(Object.entries(o.off||{}).filter(([,v])=>v===true));n.xt=Object.fromEntries(Object.entries(o.xt||{}).filter(([k])=>/^x\d+$/.test(k)).map(([k,v])=>[k,str(v)]));n.order=o.order&&typeof o.order==='object'?o.order:{};fixOrder(n);return n};
+const BASE={proposal:['ctx','rq','inn','meth','wp','cost','dis','refs'],completed:['ctx','inn','rq','meth','res','wp','cost','dis','refs','fin']};
+function fixOrder(n){const O={};for(const t of['proposal','completed']){const ok=[...BASE[t],...n.own.map(x=>x.id)],q=[...new Set(Array.isArray(n.order[t])?n.order[t]:[])].filter(x=>ok.includes(x));
+  for(const x of BASE[t])if(!q.includes(x)){const i=BASE[t].indexOf(x);q.splice(i?q.indexOf(BASE[t][i-1])+1:0,0,x)}
+  for(const x of n.own)if(!q.includes(x.id)){const i=q.indexOf('refs');q.splice(i<0?q.length:i,0,x.id)}
+  O[t]=q}n.order=O}
+let ownN=0;const newOwn=(title,imp)=>{const o={id:'x'+Date.now()+(ownN++),title,imp};S.own.push(o);return o};
+const PART={context:['ctx'],innov:['inn'],rq:['rq'],part:['meth','part'],gather:['meth','gat'],analysis:['meth','ana'],ethics:['meth','eth'],results:['res'],reflection:['res','refl'],dissem:['dis'],wp:['wp'],cost:['cost'],refs:['refs'],fin:['fin'],abstract:['abs'],keywords:['abs'],ack:['ack']};
+const isX=k=>/^x\d+$/.test(k),txt=k=>isX(k)?S.xt[k]||'':String(S[k]||''),shown=k=>(PART[k]||[k]).every(x=>!S.off[x]);
+const ownT=id=>(S.own.find(o=>o.id===id)?.title||'').trim();
+const freshResearch=()=>{Object.assign(S,research());S.own=S.own.filter(o=>!o.imp);fixOrder(S)};
+let S;
+S=merge({});
 try{let raw=localStorage.getItem(KEY);if(!raw)for(const k of OLDKEYS){raw=localStorage.getItem(k);if(raw)break}if(raw)S=merge(JSON.parse(raw))}catch(e){}
 
 const $=i=>document.getElementById(i);
@@ -451,10 +514,12 @@ const val=v=>{const t=String(v??'').replace(/[,\s₱%]/g,'').replace(/[−–]/g
 const fmtN=n=>(+n.toFixed(2)).toLocaleString('en-US');
 const appxList=()=>S.appx.split('\n').map(x=>x.trim()).filter(Boolean);
 const hasFig=f=>f.kind==='photo'?f.imgs.length>0:f.rows.some(r=>r.slice(1,f.series.length+1).some(v=>val(v)!==null));
-function placeOrder(){const C=S.type==='completed',o=C?['context','innov','part','gather','analysis','ethics','results','reflection','dissem']:['context','innov','part','gather','analysis','ethics','dissem'];return[...o,...appxList().map((_,i)=>'app:'+i)]}
+const SUBS={ctx:['context'],inn:['innov'],meth:['part','gather','analysis','ethics'],res:['results','reflection'],dis:['dissem']};
+function placeOrder(){return[...S.order[S.type].flatMap(id=>isX(id)?[id]:SUBS[id]||[]).filter(shown),...appxList().map((_,i)=>'app:'+i)]}
 let FN=new Map();
 function numberFigs(){FN=new Map();let n=0;for(const p of placeOrder())figsAt(p).filter(hasFig).forEach(f=>FN.set(f,++n))}
-const paras=k=>String(S[k]||'').split('\n').filter(l=>{const t=l.trim();return t&&!l.includes('\t')&&!/^(table|figure)\s+\d+/i.test(t)&&!/^[-•*]\s+/.test(t)}).length;
+const isPara=l=>{const t=l.trim();return!!t&&!/^#+\s/.test(t)&&!l.includes('\t')&&!/^(table|figure)\s+\d+/i.test(t)&&!/^[-•*]\s+/.test(t)};
+const paras=k=>txt(k).split('\n').filter(isPara).length;
 const posOf=f=>{const a=+f.after||0;return a&&a<=paras(f.place)?a:Infinity};
 const figsAt=p=>S.figs.filter(f=>f.place===p).sort((a,b)=>{const x=posOf(a),y=posOf(b);return x===y?0:x-y});
 const textW=()=>(PAPER[S.fmt.paper]||PAPER.folio)[2]-(S.fmt.marg==='even'?192:240);
@@ -506,8 +571,8 @@ function figHTML(f,mode){
   else body=g.svg.replace('WHERE',`width="${w}" height="${h}" style="width:${w}px;height:${h}px;max-width:100%"`)}
  return`<div class="fig">${body}<p class="figcap"><b>Figure ${FN.get(f)}.</b> ${esc(f.cap.trim())||(pv?'<span class="ph">Caption</span>':'')}</p></div>`}
 function sec(k,mode){const fs=figsAt(k),h=n=>fs.filter(f=>posOf(f)===n).map(f=>figHTML(f,mode)).join('');
- if(!fs.length)return rich(S[k],mode==='pv');
- let n=0;const t=rich(S[k],mode==='pv').replace(/<p class="ind">.*?<\/p>/gs,m=>m+h(++n));return t+h(Infinity)}
+ if(!fs.length)return rich(txt(k),mode==='pv');
+ let n=0;const t=rich(txt(k),mode==='pv').replace(/<p class="ind">.*?<\/p>/gs,m=>m+h(++n));return t+h(Infinity)}
 function rich(t,pv){
  if(!t||!t.trim())return pv?'<p class="ph">Not yet written</p>':'';
  const L=t.replace(/\r/g,'').split('\n');let out='',tb=[];
@@ -515,6 +580,7 @@ function rich(t,pv){
   out+='<table class="t">'+rows.map((r,i)=>'<tr>'+Array.from({length:n},(_,j)=>{const c=(r[j]||'').trim();return i?`<td${c&&/^[-+\d.,%₱()\s]+$/.test(c)?' class="n"':''}>${esc(c)}</td>`:`<th>${esc(c)}</th>`}).join('')+'</tr>').join('')+'</table>';tb=[]};
  for(const l of L){if(l.includes('\t')){tb.push(l);continue}flush();const s=l.trim();if(!s)continue;
   if(/^(table|figure)\s+\d+/i.test(s))out+=`<p class="cap">${esc(s)}</p>`;
+  else if(/^#+\s/.test(s))out+=`<p class="cap">${esc(s.replace(/^#+\s+/,''))}</p>`;
   else if(/^[-•*]\s+/.test(s))out+=`<p class="bul">•&nbsp;&nbsp;&nbsp;${esc(s.replace(/^[-•*]\s+/,''))}</p>`;
   else out+=`<p class="ind">${esc(s)}</p>`}
  flush();return out}
@@ -532,52 +598,50 @@ function pages(mode){ // mode: 'pv' | 'print' | 'word'
  const pv=mode==='pv',word=mode==='word',C=S.type==='completed',H=S.hdr,ppl=people(),ph=t=>pv?`<span class="ph">${t}</span>`:'';
  const title=S.title.trim()?esc(S.title.trim().toUpperCase()):ph('Research title');
  const by=ppl.length?esc(names(ppl.map(p=>p.name.trim()))):ph('Researcher');
- const P=[];numberFigs();
+ const P=[],off=S.off,K=S.hdr.kind.trim()||'Action Research',kl=K.toLowerCase(),An=/^[aeiou]/i.test(K)?'An':'A';numberFigs();
  // title page
- P.push(`${gap(2)}<p class="c up">${C?'Completed Action Research':'Action Research Proposal'}</p>${gap(3)}<p class="c ttl">${title}</p>${gap(3)}
-<p class="c">${C?'A completed action research':'An action research proposal'} submitted to the<br>${esc(H.submit.trim()||'Schools Division Research Committee')}${H.division.trim()?'<br>'+esc(H.division):''}</p>${gap(2)}
-<p class="c">Research theme: ${esc(S.theme)}</p>${gap(3)}
+ if(!off.title)P.push(`${gap(2)}<p class="c up">${C?'Completed '+esc(K):esc(K)+' Proposal'}</p>${gap(3)}<p class="c ttl">${title}</p>${gap(3)}
+<p class="c">${C?'A completed '+esc(kl):An+' '+esc(kl)+' proposal'} submitted to the<br>${esc(H.submit.trim()||'Schools Division Research Committee')}${H.division.trim()?'<br>'+esc(H.division):''}</p>${gap(2)}
+${S.theme.trim()?`<p class="c">Research theme: ${esc(S.theme)}</p>`:''}${gap(3)}
 <p class="c">${ppl.length>1?'Researchers':'Researcher'}</p>${ppl.length?ppl.map(p=>`<p class="c" style="margin:0"><b>${esc(p.name)}</b>${p.pos?'<br>'+esc(p.pos):''}</p>`).join('<p class="c" style="margin:0">&nbsp;</p>'):`<p class="c">${ph('Researcher')}</p>`}
 ${gap(2)}<p class="c">${[H.school,H.district,H.division].filter(x=>x.trim()).map(esc).join('<br>')||ph('School')}</p>${gap(2)}<p class="c">${esc(S.date)}</p>`);
  // approval sheet
- const lead=C?`This completed action research entitled <b>“${title}”</b>, conducted by ${by} of ${esc(H.school)||ph('School')} during School Year ${esc(S.sy)}, has been reviewed and is hereby accepted and approved.`
-  :`The action research proposal entitled <b>“${title}”</b>, prepared and submitted by ${by} of ${esc(H.school)||ph('School')} for School Year ${esc(S.sy)}, is hereby endorsed for review and approval.`;
+ const lead=C?`This completed ${esc(kl)} entitled <b>“${title}”</b>, conducted by ${by} of ${esc(H.school)||ph('School')} during School Year ${esc(S.sy)}, has been reviewed and is hereby accepted and approved.`
+  :`The ${esc(kl)} proposal entitled <b>“${title}”</b>, prepared and submitted by ${by} of ${esc(H.school)||ph('School')} for School Year ${esc(S.sy)}, is hereby endorsed for review and approval.`;
  const resCells=(ppl.length?ppl:[{name:'',pos:'Researcher'}]).map((p,i)=>sigCell(p.name,p.pos||'Researcher',i===0?'Prepared by:':''));
- P.push(`${letterhead(mode)}<h2 class="c">${C?hd('apprC'):hd('apprP')}</h2>${gap(1)}<p class="ind">${lead}</p>${gap(1)}${grid(resCells)}${grid(S.sig.map(s=>sigCell(s.name,s.pos,s.role)))}`);
+ if(!off.appr)P.push(`${letterhead(mode)}<h2 class="c">${C?hd('apprC'):hd('apprP')}</h2>${gap(1)}<p class="ind">${lead}</p>${gap(1)}${grid(resCells)}${grid(S.sig.map(s=>sigCell(s.name,s.pos,s.role)))}`);
  // declaration
  if(S.fmt.decl){const we=ppl.length>1,I=we?'We':'I',my=we?'our':'my',me=we?'we':'I';
   P.push(`${letterhead(mode)}<h2 class="c">Declaration of Anti-Plagiarism and<br>Absence of Conflict of Interest</h2>${gap(1)}
-<p class="ind">${I}, the undersigned, ${we?'researchers':'researcher'} of the ${C?'completed action research':'action research proposal'} entitled <b>“${title}”</b>, hereby declare that:</p>
+<p class="ind">${I}, the undersigned, ${we?'researchers':'researcher'} of the ${C?'completed '+esc(kl):esc(kl)+' proposal'} entitled <b>“${title}”</b>, hereby declare that:</p>
 <p class="q">1.&nbsp;&nbsp;This research is ${my} original work. All ideas, data, words and figures taken from the work of others are properly acknowledged and cited, and no part of it has been copied without credit.</p>
 <p class="q">2.&nbsp;&nbsp;${I} have no personal, financial or professional interest that could improperly influence the conduct, results or reporting of this research.</p>
 <p class="q">3.&nbsp;&nbsp;Should any actual or possible conflict of interest arise while the research is being conducted, ${me} will promptly disclose it in writing to the research committee and act on its advice.</p>
 <p class="q">4.&nbsp;&nbsp;${I} understand that plagiarism, fraud or falsification of data shall be dealt with under the provisions on Plagiarism, Fraud and Conflict of Interest of DepEd Order No. 16, s. 2017 (Research Management Guidelines).</p>${gap(1)}
 ${grid((ppl.length?ppl:[{name:'',pos:'Researcher'}]).map((p,i)=>sigCell(p.name,p.pos||'Researcher',i===0?'Signed:':'')+'<p class="sline">Date: ____________________</p>'))}`)}
  // abstract & acknowledgment
- if(C){P.push(`<h2 class="c">${hd('abs')}</h2>${rich(S.abstract,pv)}${S.keywords.trim()?`<p style="margin-top:10pt;text-align:left"><b>Keywords:</b> ${esc(S.keywords)}</p>`:''}`);
-  P.push(`<h2 class="c">${hd('ack')}</h2>${rich(S.ack,pv)}`)}
+ if(C){if(!off.abs)P.push(`<h2 class="c">${hd('abs')}</h2>${rich(S.abstract,pv)}${S.keywords.trim()?`<p style="margin-top:10pt;text-align:left"><b>Keywords:</b> ${esc(S.keywords)}</p>`:''}`);
+  if(!off.ack)P.push(`<h2 class="c">${hd('ack')}</h2>${rich(S.ack,pv)}`)}
  // body
  const rqs=S.rq.split('\n').map(s=>s.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()).filter(Boolean);
- const rqH=rqs.length?`<p class="ind">This action research ${C?'sought':'seeks'} to answer the following questions:</p>`+rqs.map((q,i)=>`<p class="q">${i+1}.&nbsp;&nbsp;${esc(q)}</p>`).join(''):(pv?'<p class="ph">Not yet written</p>':'');
- const meth=`<h3>a. ${hd('part')}</h3>${sec('part',mode)}<h3>b. ${hd('gat')}</h3>${sec('gather',mode)}<h3>c. ${hd('ana')}</h3>${sec('analysis',mode)}${S.ethics.trim()||figsAt('ethics').some(hasFig)?`<h3>d. ${hd('eth')}</h3>${sec('ethics',mode)}`:''}`;
+ const rqH=rqs.length?`<p class="ind">This ${esc(kl)} ${C?'sought':'seeks'} to answer the following questions:</p>`+rqs.map((q,i)=>`<p class="q">${i+1}.&nbsp;&nbsp;${esc(q)}</p>`).join(''):(pv?'<p class="ph">Not yet written</p>':'');
+ const meth=[['part','part'],['gat','gather'],['ana','analysis'],['eth','ethics']].filter(([h,k])=>!off[h]&&(h!=='eth'||S.ethics.trim()||figsAt(k).some(hasFig))).map(([h,k],i)=>`<h3>${'abcd'[i]}. ${hd(h)}</h3>${sec(k,mode)}`).join('');
  const wpRows=S.wp.filter(w=>w.act.trim()||w.time.trim());
  const wpH=wpRows.length?`<table class="t"><tr><th>Activities</th><th>Timeline</th><th>Persons Involved</th><th>Expected Output</th></tr>${wpRows.map(w=>`<tr><td>${esc(w.act)}</td><td>${esc(w.time)}</td><td>${esc(w.who)}</td><td>${esc(w.out)}</td></tr>`).join('')}</table>`:(pv?'<p class="ph">No activities yet</p>':'');
  const cRows=S.cost.filter(c=>c.item.trim());let tot=0;
  const costH=cRows.length?`<table class="t"><tr><th>Particulars</th><th>Quantity</th><th>Unit</th><th>Unit Cost</th><th>Amount</th></tr>${cRows.map(c=>{const a=num(c.qty)*num(c.uc);tot+=a;return`<tr><td>${esc(c.item)}</td><td class="n">${esc(c.qty)}</td><td>${esc(c.unit)}</td><td class="n">${peso(num(c.uc))}</td><td class="n">${peso(a)}</td></tr>`}).join('')}<tr class="tot"><td colspan="4">TOTAL</td><td class="n">${peso(tot)}</td></tr></table>${S.fund.trim()?`<p style="text-align:left">Source of fund: ${esc(S.fund)}</p>`:''}`:(pv?'<p class="ph">No items yet</p>':'');
- const innT=C?hd('innC'):hd('innP');
- const secs=C?[[hd('ctx'),sec('context',mode)],[innT,sec('innov',mode)],[hd('rq'),rqH],[hd('meth'),meth],[hd('res'),sec('results',mode)+(S.reflection.trim()||figsAt('reflection').some(hasFig)||pv?`<h3>${hd('refl')}</h3>${sec('reflection',mode)}`:'')],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),sec('dissem',mode)]]
-  :[[hd('ctx'),sec('context',mode)],[hd('rq'),rqH],[innT,sec('innov',mode)],[hd('meth'),meth],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),sec('dissem',mode)]];
- P.push(`<p class="c ttl" style="margin-bottom:10pt">${title}</p>`+secs.map((s,i)=>`<h2>${numb(i+1)}${s[0]}</h2>${s[1]}`).join(''));
- let n=secs.length;
  const refs=S.refs.split('\n').map(s=>s.trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
- let refPg=`<h2>${numb(++n)}${hd('refs')}</h2>`+(refs.length?refs.map(r=>`<p class="ref">${esc(r)}</p>`).join(''):(pv?'<p class="ph">No references yet</p>':''));
- if(C&&(S.fin.trim()||pv))refPg+=`<h2>${numb(++n)}${hd('fin')}</h2>${rich(S.fin,pv)}`;
- P.push(refPg);
+ const B={ctx:()=>sec('context',mode),inn:()=>sec('innov',mode),rq:()=>rqH,meth:()=>meth,wp:()=>wpH,cost:()=>costH,dis:()=>sec('dissem',mode),
+  res:()=>sec('results',mode)+(!off.refl&&(S.reflection.trim()||figsAt('reflection').some(hasFig)||pv)?`<h3>${hd('refl')}</h3>${sec('reflection',mode)}`:''),
+  refs:()=>refs.length?refs.map(r=>`<p class="ref">${esc(r)}</p>`).join(''):(pv?'<p class="ph">No references yet</p>':''),fin:()=>rich(S.fin,pv)};
+ let n=0,ch=[''];for(const id of S.order[S.type]){if(off[id])continue;const x=isX(id),h=x?sec(id,mode):B[id]();if(!h&&(x||id==='fin'))continue;
+  if(id==='refs'&&ch[ch.length-1])ch.push('');ch[ch.length-1]+=`<h2>${numb(++n)}${x?esc(ownT(id))||(pv?'<span class="ph">Section title</span>':''):hd(id==='inn'?(C?'innC':'innP'):id)}</h2>${h}`}
+ ch[0]=`<p class="c ttl" style="margin-bottom:10pt">${title}</p>`+ch[0];P.push(...ch);
  const ap=S.appx.split('\n').map(s=>s.trim()).filter(Boolean);
  ap.forEach((a,i)=>{const F=figsAt('app:'+i).map(f=>figHTML(f,mode)).join('');P.push(`<div class="${F?'apf':'apx'}"><p class="c up">Appendix ${String.fromCharCode(65+(i%26))}</p><p class="c b">${esc(a)}</p>${F}</div>`)});
  return P}
 
-function fname(ext){const t=(S.title.trim()||'Action Research').replace(/[^\p{L}\p{N} _-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,60);return`${S.type==='completed'?'Completed AR':'AR Proposal'} - ${t}.${ext}`}
+function fname(ext){const t=(S.title.trim()||'Action Research').replace(/[^\p{L}\p{N} _-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,60);const k=(S.hdr.kind.trim()||'Action Research').replace(/[^\p{L}\p{N} _-]+/gu,''),a=k==='Action Research'?'AR':k;return`${S.type==='completed'?'Completed '+a:a+' Proposal'} - ${t}.${ext}`}
 function printHTML(auto){
  const p=PAPER[S.fmt.paper]||PAPER.folio;
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(fname('pdf').replace(/\.pdf$/,''))}</title><style>
@@ -677,27 +741,40 @@ function status(){
  const C=S.type==='completed',miss=[];
  const need=[['title','title'],['context','context and rationale'],['innov','innovation'],['rq','research questions'],['part','participants'],['gather','data gathering'],['analysis','data analysis'],['dissem','dissemination'],['refs','references']];
  if(C)need.splice(1,0,['abstract','abstract']),need.push(['results','discussion of results']);
- for(const[k,l]of need)if(!String(S[k]||'').trim())miss.push(l);
+ for(const[k,l]of need)if((k==='title'||shown(k))&&!String(S[k]||'').trim())miss.push(l);
  if(!people().length)miss.unshift('researcher name');
  for(const[k,l]of[['school','school name'],['division','division'],['region','region']])if(!S.hdr[k].trim())miss.unshift(l);
- if(!S.wp.some(w=>w.act.trim()))miss.push('work plan');
+ if(shown('wp')&&!S.wp.some(w=>w.act.trim()))miss.push('work plan');
+ for(const o of S.own)if(!S.off[o.id]&&(S.xt[o.id]||'').trim()&&!o.title.trim())miss.push('title of your own section');
  S.figs.forEach(f=>{const n=FN.get(f);if(n&&!f.cap.trim())miss.push('caption of Figure '+n)});
- const sg=S.sig.filter(s=>!s.name.trim()).map(s=>'name of the “'+(s.role.replace(/:$/,'').trim()||'signatory')+'” signatory');
+ const sg=S.off.appr?[]:S.sig.filter(s=>!s.name.trim()).map(s=>'name of the “'+(s.role.replace(/:$/,'').trim()||'signatory')+'” signatory');
  const el=$('status');el.textContent='';
  const b=document.createElement('b');
  if(!miss.length&&!sg.length){b.textContent='Ready to print. ';el.append(b,'Every part has content and every signatory has a name.')}
  else{b.textContent='Still empty: ';el.append(b,[...miss,...sg].join(', ')+'.')}}
 
 /* ---------- form ---------- */
+const FIELD={abstract:'c-abs',keywords:'c-kw',ack:'c-ack',context:'c-ctx',innov:'c-inn',rq:'c-rq',part:'c-part',gather:'c-gat',analysis:'c-ana',ethics:'c-eth',results:'c-res',reflection:'c-ref',dissem:'c-dis',wp:'wpList',cost:'costList',refs:'t-refs',fin:'t-fin'};
+const HK={abstract:'abs',ack:'ack',context:'ctx',rq:'rq',part:'part',gather:'gat',analysis:'ana',ethics:'eth',results:'res',reflection:'refl',dissem:'dis',refs:'refs',fin:'fin'};
+function fieldsShown(){for(const[k,id]of Object.entries(FIELD)){const f=$(id).closest('.f');f.hidden=!shown(k);const l=f.querySelector('label'),h=k==='innov'?(S.type==='completed'?'innC':'innP'):HK[k];if(!h||!l)continue;l.dataset.o??=l.innerHTML;const v=(S.heads[h]||'').trim();if(v&&v!==headDefaults()[h])l.textContent=v;else if(l.innerHTML!==l.dataset.o)l.innerHTML=l.dataset.o}
+ $('t-fund').closest('.f').hidden=!shown('cost')}
+function partForm(){const C=S.type==='completed',D=headDefaults(),L=S.order[S.type];
+ const row=(id,h,o={})=>`<div class="prow${o.sub?' sub':''}${S.off[id]?' no':''}"><input type="checkbox" data-off="${id}"${S.off[id]?'':' checked'} aria-label="Include ${esc(o.own?ownT(id)||'my own section':h?S.heads[h]||D[h]:o.t)}">${o.own?`<input data-own="${id}" value="${esc(S.own.find(x=>x.id===id).title)}" placeholder="Section title" aria-label="Section title">`:h?`<input data-k="heads.${h}" value="${esc(S.heads[h]??'')}" placeholder="${esc(D[h])}" aria-label="Heading for ${esc(D[h])}">`:`<span>${o.t}</span>`}${o.i!==undefined?mvB(id):''}</div>`;
+ $('partList').innerHTML='<h3>Front pages</h3>'+row('title','',{t:'Title page'})+row('appr',C?'apprC':'apprP')+`<div class="prow"><input type="checkbox" id="f-decl" data-k="fmt.decl"><span><label for="f-decl">Declaration of Anti-Plagiarism and Absence of Conflict of Interest</label></span></div>`+(C?row('abs','abs')+row('ack','ack'):'')
+  +`<h3>Body of the ${C?'completed research':'proposal'}</h3>`+L.map((id,i)=>row(id,isX(id)?'':id==='inn'?(C?'innC':'innP'):id,{i,own:isX(id)})+(id==='meth'?['part','gat','ana','eth'].map(h=>row(h,h,{sub:1})).join(''):id==='res'?row('refl','refl',{sub:1}):'')).join('');
+ $('ownList').innerHTML=L.filter(isX).map(id=>{const i=L.indexOf(id),b=L[i-1],bt=!b?'first in the paper':'after “'+(isX(b)?ownT(b)||'my own section':(S.heads[b==='inn'?(C?'innC':'innP'):b]||'').trim()||D[b==='inn'?'innC':b])+'”';
+  return`<div class="figc"><div class="top"><b>My own section</b><button type="button" class="btn del" data-act="owndel" data-v="${id}">Remove</button></div><label class="fl">Title<input data-own="${id}" value="${esc(S.own.find(x=>x.id===id).title)}" placeholder="e.g. Scope and Limitations"></label><label class="fl">Content<textarea data-k="xt.${id}" rows="6" style="margin-top:3px;color:var(--ink);background:var(--card)"></textarea></label><div class="acts" style="margin-bottom:6px"><span class="hint" style="margin:0;flex:1 1 160px">Printed ${esc(bt)}${S.off[id]?' (hidden now)':''}</span>${mvB(id)}</div></div>`}).join('');fieldsShown()}
+const mvB=id=>{const L=S.order[S.type],i=L.indexOf(id);return`<button type="button" class="mv" data-act="mv" data-v="${id}" data-d="-1"${i?'':' disabled'} aria-label="Move up">↑</button><button type="button" class="mv" data-act="mv" data-v="${id}" data-d="1"${i<L.length-1?'':' disabled'} aria-label="Move down">↓</button>`};
 function fillFields(){
  document.body.dataset.type=S.type;
  $('mProp').setAttribute('aria-pressed',S.type==='proposal');$('mComp').setAttribute('aria-pressed',S.type==='completed');
  $('themes').innerHTML=THEMES.map(t=>`<option value="${esc(t)}"></option>`).join('');$('regions').innerHTML=REGIONS.map(t=>`<option value="${esc(t)}"></option>`).join('');
- $('headList').innerHTML=HEADS.map(([k,t])=>`<div class="hrow"><label for="hd-${k}">${esc(t)}</label><input id="hd-${k}" data-k="heads.${k}"></div>`).join('');
+ partForm();
  document.querySelectorAll('[data-k]').forEach(e=>{const v=getK(e.dataset.k);if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});
  document.querySelectorAll('.c-inline').forEach(e=>e.style.display=S.type==='completed'?'inline':'none');
  document.querySelectorAll('label [data-only=proposal]').forEach(e=>e.style.display=S.type==='proposal'?'inline':'none');
- $('sampleNote').hidden=!S.sample;
+ $('sampleNote').hidden=!S.sample;$('leftBox').hidden=!S.left;
+ {const any=!S.sample&&['title','context','innov','rq','results','abstract'].some(k=>S[k].trim());$('startedNow').textContent=any?`Your work on this device was kept${S.title.trim()?': “'+S.title.trim()+'”':''}. Just continue below.`:'Continue a paper you began in Word, or work you saved from another phone or computer. Starting fresh? Go straight to the form below.'}
  logos();lists()}
 function logos(){for(const[k,id,t]of[['logoL','picL','Left'],['logoR','picR','Right']]){const el=$(id);el.textContent='';if(goodImg(S.hdr[k])){const i=new Image();i.src=S.hdr[k];i.alt='';el.append(i)}else el.textContent=t}}
 const inp=(l,i,f,ph,extra='')=>`<input data-list="${l}" data-i="${i}" data-f="${f}" placeholder="${ph}" aria-label="${ph}" value="${esc(S[l][i][f])}" ${extra}>`;
@@ -708,7 +785,7 @@ function lists(){
  $('wpList').innerHTML=S.wp.map((w,i)=>`<div class="item">${head('wp',i,'Activity '+(i+1))}<div class="g">${inp('wp',i,'act','Activity, e.g. Administer the pretest')}</div><div class="g g2">${inp('wp',i,'time','Timeline, e.g. January 5–9, 2027')}${inp('wp',i,'who','Persons involved')}</div><div class="g">${inp('wp',i,'out','Expected output')}</div></div>`).join('');
  $('costList').innerHTML=S.cost.map((c,i)=>`<div class="item">${head('cost',i,'Item '+(i+1))}<div class="g g4">${inp('cost',i,'item','Particulars')}${inp('cost',i,'qty','Qty','inputmode="decimal"')}${inp('cost',i,'unit','Unit')}${inp('cost',i,'uc','Unit cost','inputmode="decimal"')}</div><p class="amt" id="amt${i}"></p></div>`).join('');
  figForm();amounts()}
-const figWhere=()=>[...PLACES.map(([k,h])=>[k,(S.heads[h==='inn'?(S.type==='completed'?'innC':'innP'):h]||'').trim()||headDefaults()[h==='inn'?'innC':h]]),...appxList().map((t,i)=>['app:'+i,'Appendix '+String.fromCharCode(65+i%26)+': '+t])];
+const figWhere=()=>[...PLACES.map(([k,h])=>[k,(S.heads[h==='inn'?(S.type==='completed'?'innC':'innP'):h]||'').trim()||headDefaults()[h==='inn'?'innC':h]]),...S.own.map(o=>[o.id,o.title.trim()||'My own section']),...appxList().map((t,i)=>['app:'+i,'Appendix '+String.fromCharCode(65+i%26)+': '+t])];
 const opt=(L,v)=>L.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
 function figForm(){const W=figWhere();
  $('figList').innerHTML=S.figs.map((f,i)=>{const fi=(k,l,ph='')=>`<label class="fl">${l}<input data-fig="${i}" data-f="${k}" value="${esc(f[k])}" placeholder="${ph}"></label>`,sel=(k,l,L)=>`<label class="fl">${l}<select data-fig="${i}" data-f="${k}">${opt(L,f[k])}</select></label>`;
@@ -717,12 +794,13 @@ function figForm(){const W=figWhere();
   else body=`<span class="fl">Your numbers. Fill in the boxes, or copy a table from Excel and paste it into any box.</span><div class="scroll"><table class="fgrid"><tr><th><input value="" disabled aria-label="Labels column" placeholder="Label"></th>${f.series.map((n,j)=>`<th><input data-fig="${i}" data-s="${j}" value="${esc(n)}" placeholder="${j?'Posttest':'Pretest'}" aria-label="Name of column ${j+1}"></th>`).join('')}<th></th></tr>${f.rows.map((r,y)=>`<tr>${Array.from({length:f.series.length+1},(_,x)=>`<td><input data-fig="${i}" data-r="${y}" data-c="${x}" value="${esc(r[x]||'')}" placeholder="${x?'0':'e.g. Section A'}" aria-label="Row ${y+1}, ${x?'value '+x:'label'}"${x?' inputmode="decimal"':''}></td>`).join('')}<td>${f.rows.length>1?`<button type="button" class="x" data-act="rowdel" data-i="${i}" data-j="${y}" aria-label="Remove row ${y+1}">×</button>`:''}</td></tr>`).join('')}</table></div>
 <div class="acts" style="margin:6px 0 12px"><button type="button" class="btn sm" data-act="rowadd" data-i="${i}">Add row</button>${f.series.length<4?`<button type="button" class="btn sm" data-act="coladd" data-i="${i}">Add column</button>`:''}${f.series.length>1?`<button type="button" class="btn del" data-act="coldel" data-i="${i}">Remove last column</button>`:''}</div>
 <div class="g2 g" style="display:grid;gap:0 10px">${sel('kind','Graph type',[['bar','Bar graph'],['line','Line graph']])}${fi('unit','Label beside the numbers (optional)','e.g. Mean WCPM')}</div><label class="chk"><input type="checkbox" data-fig="${i}" data-f="vals"${f.vals?' checked':''}> Show the values on the graph</label>`;
-  return`<div class="figc"><div class="top"><b data-fn="${i}"></b><button type="button" class="btn del" data-act="figdel" data-i="${i}">Remove</button></div>${fi('cap','Caption (“Figure” and its number are added for you)',f.kind==='photo'?'e.g. Reading buddies during a session':'e.g. Pretest and posttest mean scores')}${body}<div class="g2 g" style="display:grid;gap:0 10px">${sel('place','Where it goes',W.some(w=>w[0]===f.place)?W:[...W,[f.place,'Choose a place']])}${f.place.startsWith('app:')?'<span></span>':sel('after','Position',[['','At the end of the section'],...Array.from({length:12},(_,n)=>[String(n+1),'After paragraph '+(n+1)])])}</div>${sel('size','Size on the page',[['s','Small (half width)'],['m','Medium'],['l','Full width']])}</div>`}).join('');figLabels()}
-function figLabels(){document.querySelectorAll('[data-fn]').forEach(e=>{const f=S.figs[+e.dataset.fn];if(!f)return;const k={bar:'Bar graph',line:'Line graph',photo:'Photos'}[f.kind],n=FN.get(f);e.textContent=n?`Figure ${n} · ${k}`:hasFig(f)?`${k} · not printed in a ${S.type==='completed'?'paper without this place':'proposal; choose another place'}`:`${k} · empty`})}
+  return`<div class="figc"><div class="top"><b data-fn="${i}"></b><button type="button" class="btn del" data-act="figdel" data-i="${i}">Remove</button></div>${fi('cap','Caption (“Figure” and its number are added for you)',f.kind==='photo'?'e.g. Reading buddies during a session':'e.g. Pretest and posttest mean scores')}${body}<div class="g2 g" style="display:grid;gap:0 10px">${sel('place','Where it goes',W.some(w=>w[0]===f.place)?W:[...W,[f.place,'Choose a place']])}${f.place.startsWith('app:')?'<span></span>':sel('after','Position',[['','At the end of the section'],...Array.from({length:Math.max(12,+f.after||0)},(_,n)=>[String(n+1),'After paragraph '+(n+1)])])}</div>${sel('size','Size on the page',[['s','Small (half width)'],['m','Medium'],['l','Full width']])}</div>`}).join('');figLabels()}
+function figLabels(){document.querySelectorAll('[data-fn]').forEach(e=>{const f=S.figs[+e.dataset.fn];if(!f)return;const k={bar:'Bar graph',line:'Line graph',photo:'Photos'}[f.kind],n=FN.get(f);e.textContent=n?`Figure ${n} · ${k}`:hasFig(f)?`${k} · not printed: its place is ${S.type==='proposal'&&['results','reflection'].includes(f.place)?'only in a completed research':'hidden or removed'}`:`${k} · empty`})}
 function amounts(){let t=0;S.cost.forEach((c,i)=>{const a=num(c.qty)*num(c.uc);t+=a;const e=$('amt'+i);if(e)e.textContent=a?'Amount: '+peso(a):''});$('costTot').textContent='Total: '+peso(t)}
 
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.k){setK(t.dataset.k,t.type==='checkbox'?t.checked:t.value)}
+ else if(t.dataset.own){const o=S.own.find(x=>x.id===t.dataset.own);if(o)o.title=t.value;document.querySelectorAll(`[data-own="${t.dataset.own}"]`).forEach(x=>{if(x!==t)x.value=t.value})}
  else if(t.dataset.fig){const f=S.figs[+t.dataset.fig];if(!f)return;if(t.dataset.s)f.series[+t.dataset.s]=t.value;else if(t.dataset.r)f.rows[+t.dataset.r][+t.dataset.c]=t.value;else f[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='place')setTimeout(figForm)}
  else if(t.dataset.list){S[t.dataset.list][+t.dataset.i][t.dataset.f]=t.value;if(t.dataset.list==='cost')amounts()}
  else return;
@@ -736,7 +814,8 @@ document.addEventListener('paste',e=>{const t=e.target;if(!t.dataset?.fig||!(t.d
   if(hdr){const h=g.shift();f.series=Array.from({length:Math.max(1,n-1)},(_,j)=>h[j+1]||'')}else while(f.series.length<n-1)f.series.push('');
   f.rows=g.slice(0,40).map(r=>r.slice(0,5))}
  figForm();save();preview()});
-document.addEventListener('change',e=>{if(e.target.dataset.k==='appx'||(e.target.dataset.k||'').startsWith('heads.'))figForm();if(e.target.matches('select,input[type=checkbox]')){save();preview()}});
+document.addEventListener('change',e=>{if(e.target.dataset.off){const k=e.target.dataset.off;if(e.target.checked)delete S.off[k];else S.off[k]=true;e.target.closest('.prow').classList.toggle('no',!e.target.checked);fieldsShown()}
+ if((e.target.dataset.k||'').startsWith('heads.'))fieldsShown();if(e.target.dataset.k==='appx'||e.target.dataset.own||(e.target.dataset.k||'').startsWith('heads.'))figForm();if(e.target.matches('select,input[type=checkbox]')){save();preview()}});
 
 let logoKey='',newArm=0,figAt=0;
 const blank={res:{name:'',pos:''},sig:{role:'',name:'',pos:''},wp:{act:'',time:'',who:'',out:''},cost:{item:'',qty:'',unit:'',uc:''}};
@@ -753,15 +832,24 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='unlogo'){S.hdr[v]='';logos();save();preview()}
  else if(a==='print')doPrint();
  else if(a==='word'){toast('Preparing the Word file…');try{const d=await docxBytes();await saveFile(fname('docx'),d,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','Word file saved. Open it in Word, WPS or Google Docs to print or adjust.')}catch(err){console.error(err);toast('The Word file could not be made. Try Print instead.')}}
- else if(a==='backup')saveFile(fname('json').replace(/^(AR Proposal|Completed AR) - /,'Pook Saliksik backup - '),JSON.stringify(S,null,1),'application/json','Backup saved. Use Open backup to continue on any computer.');
+ else if(a==='backup')saveFile(fname('json').replace(/^.*? - /,'Pook Saliksik backup - '),JSON.stringify(S,null,1),'application/json','Backup saved. Use Open backup to continue on any computer.');
  else if(a==='open')$('openFile').click();
- else if(a==='setup'){const{hdr,fmt,heads,sig}=S;saveFile('Pook Saliksik setup - '+((S.hdr.school||S.hdr.division||'School').replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'School')+'.json',JSON.stringify({kind:'setup',v:1,hdr,fmt,heads,sig},null,1),'application/json','Setup saved. Teachers open this file with Open backup to load your school, signatories and format.')}
- else if(a==='resethead'){S.heads=headDefaults();fillFields();save();preview();toast('Headings restored.')}
+ else if(a==='wordin')$('wordFile').click();
+ else if(a==='imno'){IMP=null;$('imp').close()}
+ else if(a==='imgo')applyImport();
+ else if(a==='imsplit'){const i=+b.dataset.i;IMP.title=$('imT').value;IMP.type=$('imK').value;IMP.res=$('imR').value.split('\n').filter(l=>l.trim()).map(l=>({name:l,pos:''}));const t=$('impBody').scrollTop;IMP.blocks.splice(i,1,...splitBlock(IMP.blocks[i]));drawImport();$('impBody').scrollTop=t}
+ else if(a==='undoimp'){S=merge(JSON.parse(undoImp));undoImp=null;$('undoImp').hidden=true;fillFields();save();preview();toast('The Word import was undone.')}
+ else if(a==='leftdone'){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Click again to remove this text';setTimeout(()=>{b.textContent='I’m done with this text';delete b.dataset.arm},4000);return}S.left='';b.textContent='I’m done with this text';delete b.dataset.arm;fillFields();save()}
+ else if(a==='setup'){const{hdr,fmt,heads,sig,order,off}=S,own=S.own.filter(o=>!o.imp);saveFile('Pook Saliksik setup - '+((S.hdr.school||S.hdr.division||'School').replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'School')+'.json',JSON.stringify({kind:'setup',v:1,hdr,fmt,heads,sig,order,off,own},null,1),'application/json','Setup saved. Teachers open this file with Open backup to load your school, signatories and format.')}
+ else if(a==='resethead'){S.heads=headDefaults();S.off={};S.fmt.decl=true;S.order={};S.own=S.own.filter(o=>(S.xt[o.id]||'').trim());fixOrder(S);fillFields();save();preview();toast(S.own.length?'Outline restored. Your own sections that have text were kept.':'Outline restored.')}
+ else if(a==='ownadd'){const o=newOwn('',false);fixOrder(S);fillFields();save();preview();const q=$('ownList').querySelector(`[data-own="${o.id}"]`);q.focus();q.scrollIntoView({block:'center'})}
+ else if(a==='owndel'){if((S.xt[v]||'').trim()&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Click again to remove';setTimeout(()=>{b.textContent='Remove';delete b.dataset.arm},4000);return}S.own=S.own.filter(o=>o.id!==v);delete S.xt[v];delete S.off[v];fixOrder(S);fillFields();save();preview()}
+ else if(a==='mv'){const L=S.order[S.type],i=L.indexOf(v),j=i+ +b.dataset.d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];if(isX(v)){const o=S.type==='proposal'?'completed':'proposal',M=S.order[o].filter(x=>x!==v);let q=L.indexOf(v)-1;while(q>=0&&!M.includes(L[q]))q--;M.splice(q<0?0:M.indexOf(L[q])+1,0,v);S.order[o]=M}const box=b.closest('#ownList')?'ownList':'partList',d=b.dataset.d;fillFields();save();preview();const q=[...$(box).querySelectorAll(`.mv[data-v="${v}"]`)];(q.find(x=>x.dataset.d===d&&!x.disabled)||q.find(x=>!x.disabled))?.focus()}
  else if(a==='sample'){Object.assign(S,sample());fillFields();save();preview();toast('Sample loaded. Your school and signatories were kept.')}
  else if(a==='wipe'){if(Date.now()-newArm>4000||b.id!=='wipeBtn'||!b.dataset.arm){newArm=Date.now();b.dataset.arm='1';b.textContent='Click again to erase everything';setTimeout(()=>{b.textContent='Erase everything from this device';delete b.dataset.arm},4000);return}
-  delete b.dataset.arm;b.textContent='Erase everything from this device';clearTimeout(saveT);try{for(const k of[KEY,...OLDKEYS])localStorage.removeItem(k)}catch(e){}S=defaults();fillFields();preview();wiped=true;toast('Erased. Nothing from this research is left on this device.')}
+  delete b.dataset.arm;b.textContent='Erase everything from this device';clearTimeout(saveT);try{for(const k of[KEY,...OLDKEYS])localStorage.removeItem(k)}catch(e){}S=merge({});undoImp=null;$('undoImp').hidden=true;fillFields();preview();wiped=true;toast('Erased. Nothing from this research is left on this device.')}
  else if(a==='new'){if(Date.now()-newArm>4000){newArm=Date.now();b.textContent='Click again to clear the research';setTimeout(()=>b.textContent='Start a new research',4000);return}
-  newArm=0;b.textContent='Start a new research';Object.assign(S,research());fillFields();save();preview();toast('Cleared. School details and signatories were kept.')}
+  newArm=0;b.textContent='Start a new research';freshResearch();fillFields();save();preview();toast('Cleared. School details and signatories were kept.')}
 });
 $('logoFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.hdr[logoKey]=c.toDataURL('image/png');logos();save();preview()};im.onerror=()=>toast('That image could not be read.');im.src=r.result};r.readAsDataURL(f)});
 const loadImg=src=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(new Error('image'));m.src=src});
@@ -769,7 +857,167 @@ $('figFile').addEventListener('change',async e=>{const fs=[...e.target.files],f=
  for(const x of fs){if(f.imgs.length>=12){toast('Up to 12 photos fit in one figure. Add another figure for the rest.',5000);break}
   const u=URL.createObjectURL(x);try{const m=await loadImg(u),k=Math.min(1,1100/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);f.imgs.push({src:c.toDataURL('image/jpeg',.74),w:c.width,h:c.height})}catch(err){bad++}finally{URL.revokeObjectURL(u)}}
  figForm();save();preview();if(bad)toast(bad+' file'+(bad>1?'s':'')+' could not be read. Use JPG or PNG photos.',5000)});
-$('openFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o&&o.kind==='setup'){S=merge({...S,hdr:o.hdr,fmt:o.fmt,heads:o.heads,sig:o.sig});toast('Setup loaded. Your research content was kept.')}else{S=merge(o);toast('Backup opened.')}fillFields();save();preview()}).catch(()=>toast('That file is not a P.O.O.K. Saliksik backup or setup file.'))});
+$('openFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o&&o.kind==='setup'){{const w=Array.isArray(o.own)?o.own:[],ids=w.map(x=>x&&x.id);S=merge({...S,hdr:o.hdr,fmt:o.fmt,heads:o.heads,sig:o.sig,...(o.order?{order:o.order,off:o.off,own:[...w,...S.own.filter(x=>!ids.includes(x.id)&&(S.xt[x.id]||'').trim())]}:{})})}toast('Setup loaded. Your research content was kept.')}else{S=merge(o);toast('Backup opened.')}fillFields();save();preview()}).catch(()=>toast('That file is not a P.O.O.K. Saliksik backup or setup file.'))});
+
+/* ---------- bring in a Word file (.docx), read on this device only ---------- */
+async function unzip(buf){
+ const v=new DataView(buf),u=new Uint8Array(buf);let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+ const n=v.getUint16(e+10,true),F=new Map();let p=v.getUint32(e+16,true);
+ for(let i=0;i<n;i++){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),off=v.getUint32(p+42,true);F.set(new TextDecoder().decode(u.subarray(p+46,p+46+nl)),{m,cs,off});p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+ const bytes=async name=>{const f=F.get(name);if(!f)return null;const s=f.off+30+v.getUint16(f.off+26,true)+v.getUint16(f.off+28,true),d=u.subarray(s,s+f.cs);
+  return f.m===0?d:new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
+ return{bytes,xml:async name=>{const b=await bytes(name);return b?new DOMParser().parseFromString(new TextDecoder().decode(b),'application/xml'):null}}}
+const TARGETS=[['abstract','Abstract'],['keywords','Keywords'],['ack','Acknowledgment'],['context','Context and rationale'],['innov','Innovation, intervention and strategy'],['rq','Research questions'],['part','Participants and data sources'],['gather','Data gathering methods'],['analysis','Data analysis plan'],['ethics','Ethical considerations'],['results','Discussion of results'],['reflection','Reflection'],['dissem','Dissemination and utilization'],['wp','Work plan'],['cost','Cost estimates'],['refs','References'],['fin','Financial report'],['appx','Appendices (title and photos only)']];
+const ALIAS=[ // target, main names (heading line not repeated), other names
+ ['skip',/^(table of contents|contents|list of (tables|figures|appendices).*|(endorsement and )?approval sheet|title page|dedication|certificat\w*.*|declaration.*|curriculum vitae)$/],
+ ['abstract',/^(abstract|executive summary)$/],['keywords',/^key ?words$/],['ack',/^acknowledge?ments?$/],
+ ['ethics',/^ethical (considerations?|issues?|standards?)$/,/^ethic|informed consent/],
+ ['rq',/^((action )?research questions?|statement of the problem|problem statement|research problems?)$/,/^((specific |general |research )?objectives?( of the (study|research))?|purpose of the (study|research)|specific questions?)$/],
+ ['innov',/^((proposed )?(innovation|intervention)s?( ?(and|or)? ?(innovation|intervention|strategy|strategies)s?)*|the intervention)$/,/innovation|intervention|^strateg/],
+ ['part',/^(participants?( and or| and| or)? ?(other )?(sources?.*)?|respondents?|(participants?|respondents?|subjects?) of the (study|research)|sources of data)$/,/participants|respondents|sampling|locale|research (setting|environment)/],
+ ['analysis',/^((data )?analysis( plan| of data)?|data analysis (methods?|procedures?|techniques?)|plan for data analysis)$/,/statistical (treatment|tools?|analysis)|treatment of (the )?data|data analysis/],
+ ['fin',/^financial (report|statement)$|^liquidation/],
+ ['results',/^((discussion of )?(the )?results?( and discussions?| and reflections?| of the study)?|discussion( of results?.*)?|findings( and discussions?)?|results? and findings|presentation.*)$/,/^results|findings|discussion/],
+ ['reflection',/^reflections?$/,/reflection|conclusion|recommendation|^summary/],
+ ['wp',/^((action )?research )?work ?plan.*$|^(timelines?|timetable|gantt chart|action plan)( .*)?$/,/work ?plan|timeline/],
+ ['cost',/^(cost estimates?|budget.*|proposed budget|estimated (cost|budget).*|budgetary requirements?)$/,/cost estimate|budget/],
+ ['dissem',/^(plans? for )?(dissemination|utilization)( and (utilization|dissemination|advocacy).*)?( plans?)?$/,/dissemination|utili[sz]ation/],
+ ['refs',/^(list of )?(references?|bibliography|literature cited|works cited|reference list)$/],
+ ['appx',/^(appendix|appendices|annex|annexes|attachments?)$/],
+ ['gather',/^(data (gathering|collection)( methods?| procedures?| techniques?| plan)?|(action )?research methods?|methodology|methods?)$/,/data (gathering|collection)|instruments?$|research design|research procedure|methodology/],
+ ['context',/^(context( and rationale)?|rationale|introduction( and rationale)?|context and rationale of the study|rationale and context)$/,/background|significance|scope|limitation|delimitation|related (literature|studies)|definition of terms|theoretical|conceptual|introduction|rationale/]];
+const headKey=t=>t.toLowerCase().replace(/&/g,'and').replace(/^\s*(chapter|part|section)\s+[ivx\d]+\s*[.:–-]*\s*/,'').replace(/^\s*(?:[ivxl]{1,5}|[a-z]|\d{1,2}(?:\.\d+)*)\s*[.)]\s*/,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function matchHead(t,loose){const k=headKey(t);if(!k)return null;
+ if(/^(appendix|annex|attachment) [a-z0-9]{1,3}( |$)/.test(k))return{to:'appx',main:true};
+ const own={ctx:'context',rq:'rq',innP:'innov',innC:'innov',meth:'gather',part:'part',gat:'gather',ana:'analysis',eth:'ethics',res:'results',refl:'reflection',wp:'wp',cost:'cost',dis:'dissem',refs:'refs',fin:'fin',abs:'abstract',ack:'ack'};
+ for(const[h,to]of Object.entries(own))if(S.heads[h]&&headKey(S.heads[h])===k)return{to,main:true};
+ for(const[to,m]of ALIAS)if(m.test(k))return{to,main:true};
+ if(loose)for(const[to,,o]of ALIAS)if(o&&o.test(k))return{to,main:false};
+ return null}
+const kids=(e,n)=>[...e.children].filter(c=>c.localName===n),kid=(e,n)=>e&&kids(e,n)[0],att=(e,n)=>{if(!e)return null;for(const a of e.attributes)if(a.localName===n)return a.value;return null};
+const on=e=>!!e&&!/^(0|false|off)$/.test(att(e,'val')||'');
+async function shrink(blob){const u=URL.createObjectURL(blob);try{const m=await loadImg(u),k=Math.min(1,1100/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return{src:c.toDataURL('image/jpeg',.74),w:c.width,h:c.height}}finally{URL.revokeObjectURL(u)}}
+async function readDocx(buf){
+ const z=await unzip(buf),d=await z.xml('word/document.xml');if(!d)throw new Error('docx');
+ const rel={},rx=await z.xml('word/_rels/document.xml.rels');if(rx)for(const r of rx.documentElement.children)rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/word\//,'').replace(/^\.\//,'');
+ const ST={},sx=await z.xml('word/styles.xml');if(sx)for(const s of kids(sx.documentElement,'style')){const pp=kid(s,'pPr'),rp=kid(s,'rPr');ST[att(s,'styleId')]={name:att(kid(s,'name'),'val')||'',base:att(kid(s,'basedOn'),'val'),lvl:att(kid(pp,'outlineLvl'),'val'),b:kid(rp,'b')?on(kid(rp,'b')):null,num:kid(pp,'numPr')}}
+ const sty=(id,f)=>{for(let i=0;id&&ST[id]&&i<9;i++,id=ST[id].base){const v=f(ST[id]);if(v!==null&&v!==undefined&&v!==false)return v}return null};
+ const NF={},nx=await z.xml('word/numbering.xml');if(nx){const ab={};for(const a of kids(nx.documentElement,'abstractNum')){const L={};for(const l of kids(a,'lvl'))L[att(l,'ilvl')]=att(kid(l,'numFmt'),'val');ab[att(a,'abstractNumId')]=L}for(const n of kids(nx.documentElement,'num'))NF[att(n,'numId')]=ab[att(kid(n,'abstractNumId'),'val')]||{}}
+ const cnt={},lost={img:0,chart:0};
+ async function chartFig(id){const x=await z.xml('word/'+rel[id]);const pa=x&&[...x.getElementsByTagName('*')].find(e=>/^(bar|line)(3D)?Chart$/.test(e.localName));if(!pa)return null;
+  const pts=e=>{const o=[];if(e)for(const p of e.getElementsByTagName('*'))if(p.localName==='pt')o[+p.getAttribute('idx')]=(kid(p,'v')||{}).textContent||'';return o},ser=kids(pa,'ser').slice(0,4);if(!ser.length)return null;
+  const cat=pts(kid(ser[0],'cat')),V=ser.map(q=>pts(kid(q,'val'))),n=Math.min(40,Math.max(cat.length,...V.map(q=>q.length)));
+  return cleanFig({kind:pa.localName.startsWith('line')?'line':'bar',series:ser.map(q=>pts(kid(q,'tx'))[0]||(kid(q,'tx')&&kid(kid(q,'tx'),'v')||{}).textContent||''),rows:Array.from({length:n},(_,i)=>[cat[i]||'',...V.map(q=>q[i]===undefined||q[i]===''?'':String(+(+q[i]).toFixed(4)))])})}
+ async function para(p){const pr=kid(p,'pPr'),sid=att(kid(pr,'pStyle'),'val'),name=(ST[sid]?.name||sid||'').toLowerCase(),sb=sty(sid,s=>s.b);let t='',tot=0,bold=0,caps=0;const im=[],ch=[];
+  const go=e=>{for(const c of e.children){const n=c.localName;if(['del','moveFrom','Fallback','pPr','rPr','instrText','txbxContent'].includes(n))continue;
+   if(n==='t'){const r=kid(c.parentNode,'rPr'),b=kid(r,'b'),x=c.textContent,q=x.trim().length;t+=x;tot+=q;if(b?on(b):sb)bold+=q;if(on(kid(r,'caps')))caps+=q}
+   else if(n==='tab')t+='\u0001';else if(n==='br'||n==='cr'){if(!/page|column/.test(att(c,'type')||''))t+='\n'}else if(n==='noBreakHyphen')t+='-'
+   else if(n==='blip'||n==='imagedata'){const id=att(c,'embed')||att(c,'id');if(id&&rel[id])im.push(rel[id])}
+   else if(n==='chart'&&att(c,'id'))ch.push(att(c,'id'));else go(c)}};go(p);
+  const toc=/^toc \d|^table of figures/.test(name)||/(\.{4,}|…{2,}|\u0001)\s*\d{1,3}\s*$/.test(t);t=t.replace(/\u0001/g,' ').replace(/[ \u00a0\t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
+  let lvl=att(kid(pr,'outlineLvl'),'val')??sty(sid,s=>s.lvl);lvl=lvl===null||+lvl>8?0:+lvl+1;if(!lvl&&/^heading (\d)/.test(name))lvl=+name.match(/\d/)[0];
+  const np=kid(pr,'numPr')||sty(sid,s=>s.num);let pre='';if(np&&t){const id=att(kid(np,'numId'),'val'),il=att(kid(np,'ilvl'),'val')||'0';if(id&&id!=='0'){const f=NF[id]?.[il];if(f==='bullet')pre='- ';else if(f!=='none')pre='#n'+id+'.'+il}}
+  const pics=[];for(const f of im){const b=await z.bytes('word/'+f);const ty=/\.png$/i.test(f)?'image/png':/\.jpe?g$/i.test(f)?'image/jpeg':/\.gif$/i.test(f)?'image/gif':/\.webp$/i.test(f)?'image/webp':/\.bmp$/i.test(f)?'image/bmp':'';try{if(!b||!ty)throw 0;const q=await shrink(new Blob([b],{type:ty}));if(q.w>24&&q.h>24)pics.push(q)}catch(e){lost.img++}}
+  const figs=[];for(const id of ch){const f=await chartFig(id).catch(()=>null);f?figs.push(f):lost.chart++}
+  return{t,name,lvl,pre,toc,bold:tot>0&&bold>=tot*.95,caps:tot>2&&(caps>=tot*.95||t===t.toUpperCase()&&/[A-Z]{3}/.test(t)),pics,figs}}
+ const out=[];
+ const put=q=>{if(q.pics.length)out.push({k:'img',imgs:q.pics});for(const f of q.figs)out.push({k:'chart',fig:f});q.t.split('\n').filter(x=>x.trim()).forEach((t,i)=>out.push({k:'p',...q,t:t.trim(),pre:i?'':q.pre,pics:0,figs:0}))};
+ async function walk(e){for(const c of e.children){const n=c.localName;
+  if(n==='p')put(await para(c));
+  else if(n==='tbl'){const rows=[],pics=[],inner=[];for(const r of c.children)if(r.localName==='tr'){const cells=[];for(const d of kids(r,'tc')){let x=[];const cell=async h=>{for(const q of h.children){if(q.localName==='p'){const a=await para(q);if(a.t)x.push(a.t.replace(/\n/g,' '));pics.push(...a.pics);a.figs.forEach(f=>inner.push({k:'chart',fig:f}))}else if(q.localName==='tbl')for(const w of q.getElementsByTagName('*')){if(w.localName==='p'){const a=await para(w);if(a.t)x.push(a.t.replace(/\n/g,' '))}}else if(/^(sdt|sdtContent)$/.test(q.localName))await cell(q)}};await cell(d);const sp=+att(kid(kid(d,'tcPr'),'gridSpan'),'val')||1;cells.push(x.join(' '),...Array(sp-1).fill(''))}if(cells.some(Boolean))rows.push(cells)}
+   if(pics.length)out.push({k:'img',imgs:pics});out.push(...inner);
+   if(rows.length){if(Math.max(...rows.map(r=>r.length))<2)rows.forEach(r=>out.push({k:'p',t:r[0],name:'',lvl:0,pre:''}));else out.push({k:'t',rows})}}
+  else if(/^(sdt|sdtContent|ins|moveTo|smartTag|customXml)$/.test(n))await walk(c)}}
+ await walk(d.getElementsByTagNameNS('*','body')[0]);
+ for(const q of out)if(q.k==='p'&&q.pre?.startsWith('#n')){const id=q.pre;q.auto=true;q.pre=(cnt[id]=(cnt[id]||0)+1)+'. '}
+ return{items:out,lost}}
+function toBlocks(items){
+ const B=[];let cur={head:'Title page and front pages',front:true,to:'skip',main:true,lvl:0,it:[]};B.push(cur);let hits=0;
+ for(const q of items){
+  if(q.k==='p'){const t=q.t,isF=/^(table|figure|fig\.?)\s*\d/i.test(t),short=t.length<=110&&!/[?;,]$/.test(t),num=/^\s*([IVXL]{1,5}|[A-Za-z]|\d{1,2}(\.\d+)*)\s*[.)]\s+\S/.test(t),strong=q.lvl>0||q.bold||q.caps;
+   if(!q.toc&&!isF&&short){let m=matchHead(t,strong&&t.length<=90);
+    if(m&&!strong&&!num&&!/^[A-Z]/.test(t))m=null;
+    const L=q.lvl||(q.caps||/^\s*[IVXL]{1,5}\s*[.)]/.test(t)?1:2);
+    if(m&&cur.to==='appx'&&m.to!=='appx'&&!(strong&&L===1&&m.main))m=null;
+    if(m&&cur.to==='skip'&&!cur.front&&!strong)m=null;
+    if(m){hits+=m.to!=='skip';cur={head:t,to:m.to,main:m.main,lvl:L,it:[]};B.push(cur);continue}
+    if(strong&&!cur.front&&cur.to!=='appx'&&t.split(' ').length<=12&&(q.lvl&&q.lvl<=cur.lvl||q.caps&&cur.lvl===1&&cur.to!=='skip'&&!/\d{4}/.test(t))){cur={head:t,to:cur.to==='skip'?'skip':'own',main:false,lvl:L,it:[]};B.push(cur);continue}
+    if(strong&&!cur.front&&cur.to!=='skip'&&!q.pre.startsWith('- ')&&t.length>2){cur.it.push({...q,sub:true});continue}}
+   const il=t.match(/^(abstract|key ?words)\s*[:.–—-]\s*(\S.*)$/i);
+   if(il&&!q.toc){const to=/^a/i.test(il[1])?'abstract':'keywords';hits++;const b={head:il[1],to,main:true,lvl:2,it:[{...q,t:il[2],pre:''}]};B.push(b);cur=to==='abstract'?b:{head:'After the keywords',to:'aside',main:false,lvl:2,it:[]};if(to==='keywords')B.push(cur);continue}
+   if(q.toc&&!cur.front&&cur.to==='skip'){cur.it.push(q);continue}}
+  cur.it.push(q)}
+ for(const b of B){const it=b.it,o=[];const isC=q=>q&&q.k==='p'&&/^fig(ure|\.)?\s*\d+/i.test(q.t),strip=t=>t.replace(/^fig(?:ure|\.)?\s*\d+\s*[.:–—-]*\s*/i,'').trim();
+  for(let i=0;i<it.length;i++){const q=it[i];if(q.k==='img'||q.k==='chart'){let p=o[o.length-1];if(q.k==='img'&&p&&p.k==='img'&&!p.cap&&p.imgs.length+q.imgs.length<=12){p.imgs.push(...q.imgs);p=null}else o.push(q);const g=o[o.length-1];
+     if(isC(it[i+1])){g.cap=strip(it[++i].t);if(!g.cap&&it[i+1]?.k==='p'&&it[i+1].t.length<140)g.cap=it[++i].t}else if(isC(p)){g.cap=strip(p.t);o.splice(o.indexOf(p),1)}}
+   else o.push(q)}b.it=o}
+ let R=B.filter(b=>b.it.length||b.to==='appx');const f=R[0];
+ if(f?.front&&(!hits||f.it.reduce((n,q)=>n+(q.t||'').length,0)>1800))f.to='aside';
+ if(!hits&&f?.front)R=[...splitBlock(f),...R.slice(1)];
+ return{blocks:R,hits,front:B[0].it}}
+const splitBlock=b=>b.it.map((q,i)=>({head:i?'':b.head,to:i?'same':b.to,main:b.main,lvl:b.lvl,it:[q]}));
+function guessFront(it){const P=it.filter(q=>q.k==='p').slice(0,45),bad=/republic of the|department of education|^region|division|district|elementary school|high school|integrated school|submitted|presented|partial fulfil|school year|research (proposal|theme)|completed action research|^action research$|^by:?$|^\W*$|_{3,}/i;
+ let i=P.findIndex(q=>/^title$/.test(q.name)&&!bad.test(q.t));if(i<0){let best=0;P.forEach((q,j)=>{const n=q.t.split(' ').length;if(n>=5&&n<=45&&(q.bold||q.caps)&&!bad.test(q.t)&&n>best){best=n;i=j}})}
+ let title='';if(i>=0){title=P[i].t;for(let j=i+1;j<P.length&&j<i+4&&P[j].bold===P[i].bold&&P[j].caps===P[i].caps&&P[j].t.split(' ').length>1&&!bad.test(P[j].t)&&!/,|\b[A-Z]\.\s/.test(P[j].t);j++)title+=' '+P[j].t}
+ title=title.replace(/^(research )?title\s*:\s*/i,'').replace(/^[“"]|[”"]$/g,'').trim();
+ const res=[];const s=P.findIndex((q,j)=>j>i&&/^(by|researchers?|proponents?|prepared by|authors?|submitted by)\s*:?$/i.test(q.t)),pos=/teacher|principal|head|supervisor|instructor|superintendent|specialist|coordinator|researcher/i;
+ for(const q of P.slice(s<0?1e9:s+1)){if(bad.test(q.t)||/\d{4}|school/i.test(q.t)||q.t.length>70||res.length>5)break;if(pos.test(q.t)&&!/\b[A-Z]\.\s+\S/.test(q.t)){if(res.length&&!res[res.length-1].pos)res[res.length-1].pos=q.t}else if(q.t.split(' ').length>1)res.push({name:q.t,pos:''});else break}
+ return{title,res}}
+let IMP=null,undoImp=null;
+const countOf=b=>{const c={p:0,t:0,img:0,chart:0};b.it.forEach(q=>c[q.k]+=q.k==='img'?q.imgs.length:1);const w=(n,a,z)=>n?n+' '+(n>1?z:a):'';return[w(c.p,'line of text','lines of text'),w(c.t,'table','tables'),w(c.img,'photo','photos'),w(c.chart,'graph','graphs')].filter(Boolean).join(' · ')||'heading only'};
+function drawImport(){const I=IMP,L=[['aside','Not sure: keep it aside'],['skip','Leave it out'],['own','Make it its own section'],...TARGETS];
+ $('impBody').innerHTML=`<p class="hint" style="margin-top:0">${I.hits?`${I.hits} part${I.hits>1?'s':''} recognized. Check where each one goes, then press Fill in my research.`:'No headings were recognized, so choose where each piece goes. Pieces marked “Same as the part above” follow the last one you set.'}${I.lost.img?` ${I.lost.img} picture${I.lost.img>1?'s':''} could not be read and must be added by hand.`:''}${I.lost.chart?` ${I.lost.chart} Word graph${I.lost.chart>1?'s':''} could not be read; retype the numbers in Part 4.`:''}</p>
+<div class="f"><label for="imT">Research title</label><textarea id="imT" rows="2">${esc(I.title)}</textarea></div>
+<div class="f"><label for="imR">Researchers</label><small>One per line: name, then a comma and the position.</small><textarea id="imR" rows="2">${esc(I.res.map(r=>r.name+(r.pos?', '+r.pos:'')).join('\n'))}</textarea></div>
+<div class="f"><label for="imK">Kind of research</label><select id="imK"><option value="proposal">Proposal</option><option value="completed"${I.type==='completed'?' selected':''}>Completed</option></select></div>
+<span class="lbl">Parts found in your Word file</span>`+I.blocks.map((b,i)=>{const t=b.it.map(q=>q.k==='p'?q.t:q.k==='t'?'[Table] '+q.rows.slice(0,2).map(r=>r.join(' | ')).join(' / '):q.k==='img'?'[Photo] '+(q.cap||''):'[Graph] '+(q.cap||'')).join(' ');
+  return`<div class="figc ${b.to==='aside'?'ask':''}">${b.head?`<b class="ih">${esc(b.head)}</b>`:''}<p class="ip">${esc(t.slice(0,170))}${t.length>170?'…':''}</p><label class="fl">${countOf(b)}<select data-im="${i}">${opt(i?[['same','Same as the part above'],...L]:L,b.to)}</select></label>${b.it.length>1?`<button type="button" class="btn sm" data-act="imsplit" data-i="${i}">Split into pieces</button>`:''}</div>`}).join('')}
+async function openWord(f){
+ try{const b=await f.arrayBuffer(),h=new Uint8Array(b.slice(0,4));
+  if(h[0]===0xD0)return toast('This is an old .doc file. Open it in Word, save it as .docx, then try again.',7000);
+  if(h[0]===0x25)return toast('This is a PDF. Use the original Word file (.docx) instead.',7000);
+  if(h[0]!==0x50)return toast('That is not a Word .docx file.',5000);
+  if(typeof DecompressionStream==='undefined')return toast('This browser is too old to read Word files. Update it, or use Chrome.',7000);
+  toast('Reading your Word file…',20000);const r=await readDocx(b);if(!r.items.length)throw new Error('empty');
+  const g=toBlocks(r.items),fr=guessFront(g.front),has=k=>g.blocks.some(x=>x.to===k&&x.it.length);
+  IMP={...g,...fr,lost:r.lost,type:has('results')||has('reflection')||has('abstract')&&has('fin')?'completed':'proposal'};
+  $('toast').classList.remove('on');drawImport();$('imp').showModal();$('impBody').scrollTop=0
+ }catch(e){console.error(e);toast('That Word file could not be read. Open it in Word, save it again as .docx, then try once more.',7000)}}
+function tableRows(rows,kind){const H=rows[0].map(c=>c.toLowerCase()),at=(...r)=>{for(const x of r){const i=H.findIndex(c=>x.test(c));if(i>=0)return i}return-1},g=(r,i)=>i<0?'':(r[i]||'').trim();
+ if(kind==='wp'){const a=at(/activit/,/task|phase|step/),t=at(/time|date|schedule|month|duration|when/),w=at(/person|responsible|involved|who/),o=at(/output|outcome|result|expected/),hdr=a>=0||t>=0,A=a<0?0:a;
+  return(hdr?rows.slice(1):rows).filter(r=>g(r,A)).map(r=>({act:g(r,A),time:t>=0?g(r,t):hdr?H.map((h,i)=>i!==A&&i!==w&&i!==o&&g(r,i)?rows[0][i]:'').filter(Boolean).join(', '):g(r,1),who:w>=0?g(r,w):hdr?'':g(r,2),out:o>=0?g(r,o):hdr?'':g(r,3)}))}
+ const it=at(/particular|item|material|description|activit|expense/),q=at(/qty|quantity|no\. of|number/),uc=at(/(unit|per).*(cost|price)|price|(cost|price).*(unit|per)/),u=H.findIndex((c,i)=>i!==uc&&/unit/.test(c)),am=at(/amount|total|estimated cost|cost/),hdr=it>=0||am>=0,T=it<0?0:it;
+ return(hdr?rows.slice(1):rows).filter(r=>g(r,T)&&!r.some(c=>/^(sub|grand )?-?\s*total\b/i.test(c.trim()))).map(r=>{const amt=num(am>=0&&am!==uc?g(r,am):g(r,r.length-1)),Q=num(g(r,q));return uc>=0?{item:g(r,T),qty:g(r,q)||'1',unit:g(r,u),uc:String(num(g(r,uc)))}:{item:g(r,T),qty:Q?String(Q):'1',unit:g(r,u),uc:String(+(amt/(Q||1)).toFixed(2))}})}
+function applyImport(){
+ undoImp=JSON.stringify(S);const I=IMP,keep={sy:S.sy,date:S.date,theme:S.theme},SEC={abstract:0,keywords:0,ack:0,wp:'wp',cost:'cost',refs:'refs',fin:'fin',rq:'rq'};freshResearch();Object.assign(S,keep);S.type=$('imK').value;S.title=$('imT').value.replace(/\s+/g,' ').trim();
+ const rs=$('imR').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const c=l.lastIndexOf(',');const j=/,\s*(Ph\.?D|Ed\.?D|MA\w*|LPT|MAEd|DPA|Jr\.?|EdD)\.?$/i.test(l);return c>0&&!j?{name:l.slice(0,c).trim(),pos:l.slice(c+1).trim()}:{name:l,pos:''}});if(rs.length)S.res=rs;
+ const T={},left=[],figs=[],wp=[],cost=[],ap=[];let prev='aside',anchor=0;const isF=k=>FP.includes(k)||isX(k);const add=(k,l)=>(T[k]??=[]).push(l),row=r=>r.map(c=>c.replace(/[\t\n]/g,' ')).join('\t'),FP=PLACES.map(p=>p[0]);
+ const anyApp=I.blocks.some(b=>b.to==='appx'&&/^(appendix|annex|attachment) [a-z0-9]{1,3}( |$)/.test(headKey(b.head)));
+ for(const b of I.blocks){let to=b.to==='same'?prev:b.to;
+  if(to==='own'){const t=b.head.replace(/^\s*(?:(?:chapter|part|section)\s+[ivxl\d]+\s*[.:–-]*|(?:[ivxl]{1,5}|[a-z]|\d{1,2}(?:\.\d+)*)\s*[.)])\s*/i,'').replace(/\s*:$/,'').trim(),o=newOwn(b.front?'':t,true);fixOrder(S);for(const ty of['proposal','completed']){const L=S.order[ty].filter(x=>x!==o.id),i=anchor?L.indexOf(anchor):-1;L.splice(i+1,0,o.id);S.order[ty]=L}to=o.id;b.main=true}
+  prev=to;if(to==='skip')continue;{const z=isX(to)?to:to in SEC?SEC[to]:PART[to]?.[0];if(z!==undefined)anchor=z}
+  if(to==='aside'){if(b.head&&!b.front)left.push('',b.head)}
+  let ai=-1;if(to==='appx'){const hk=headKey(b.head),m=/^(appendix|annex|attachment) [a-z0-9]{1,3}( |$)/.test(hk);if(m){let t=b.head.replace(/^\s*(appendix|annex|attachment)\s+[a-z0-9]{1,3}\s*[.:–—-]*\s*/i,'').trim();if(!t){const q=b.it.find(q=>q.k==='p');t=q?q.t:b.head;if(q)b.it=b.it.filter(x=>x!==q)}ap.push(t);ai=ap.length-1}
+    else if(!anyApp){b.it=b.it.filter(q=>{if(q.k==='p'&&q.t.length<=90){ap.push(q.t.replace(/^\s*(appendix|annex)?\s*[A-Z0-9]{1,2}\s*[.:)–-]+\s*/i,''));return false}return true});ai=ap.length-1}else ai=ap.length-1}
+  else if(isF(to)&&b.head&&!b.main)add(to,'# '+b.head);
+  const qs=to==='rq'&&b.it.some(q=>q.k==='p'&&/\?$/.test(q.t));
+  for(const q of b.it){
+   if(q.k==='img'||q.k==='chart'){const ok=isF(to),f=cleanFig({...(q.fig||{kind:'photo',imgs:q.imgs,size:q.imgs.length>1?'l':'m'}),cap:q.cap||'',place:ok?to:ai>=0?'app:'+ai:S.type==='completed'?'results':'context'});if(ok){const n=(T[to]||[]).filter(isPara).length;f.after=n?String(n):''}figs.push(f);continue}
+   if(q.k==='t'){if(to==='wp')wp.push(...tableRows(q.rows,'wp'));else if(to==='cost')cost.push(...tableRows(q.rows,'cost'));else if(to==='aside'||to==='appx'||to==='rq'||to==='keywords')left.push(...q.rows.map(row));else q.rows.forEach(r=>add(to,row(r)+(r.length<2?'\t':'')));continue}
+   const plain=['refs','rq','keywords','wp'].includes(to),tx=(plain?'':q.pre||'')+q.t;
+   if(to==='aside'||to==='appx')left.push(tx);
+   else if(to==='rq'){if(q.sub||qs&&!/\?$/.test(q.t)||!qs&&/:$/.test(q.t)){if(!/seeks?|sought|answer|aims?/i.test(q.t)||q.t.length>220)left.push('',b.head+':',q.t)}else add(to,q.t)}
+   else if(to==='wp')wp.push({act:q.t,time:'',who:'',out:''});
+   else if(to==='cost'){const m=q.t.match(/source of funds?\s*:\s*(.+)/i);if(m)S.fund=m[1];else left.push('','Cost estimates:',tx)}
+   else if(to==='keywords')add(to,q.t);
+   else if(q.sub&&isF(to))add(to,'# '+q.t);
+   else add(to,tx)}}
+ for(const k of['abstract','ack','context','innov','rq','part','gather','analysis','ethics','results','reflection','dissem','refs','fin'])S[k]=(T[k]||[]).join('\n');
+ for(const o of S.own)if(T[o.id])S.xt[o.id]=T[o.id].join('\n');
+ S.keywords=(T.keywords||[]).join(', ').replace(/^key ?words\s*:?\s*/i,'');if(wp.length)S.wp=wp;if(cost.length)S.cost=cost;S.appx=ap.join('\n');S.figs=figs;S.left=left.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+ IMP=null;$('imp').close();fillFields();save();preview();$('undoImp').hidden=false;$('started').scrollIntoView({block:'start'});toast(S.left?'Filled in. Some text was kept aside for you to place.':'Filled in. Check each part, then continue writing.',6000)}
+$('wordFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openWord(f)});
+document.addEventListener('change',e=>{const i=e.target.dataset.im;if(i!==undefined&&IMP)IMP.blocks[+i].to=e.target.value,e.target.closest('.figc').classList.toggle('ask',e.target.value==='aside')});
 
 /* ---------- output ---------- */
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
