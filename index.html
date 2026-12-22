@@ -193,7 +193,7 @@ body[data-type=completed] [data-only=proposal]{display:none}
 <main class="wrap">
 <div class="formcol">
  <nav class="steps scroll" aria-label="Sections">
-  <a href="#s-school">1 School &amp; signatories</a><a href="#s-details">2 Research details</a><a href="#s-content">3 Content</a><a href="#s-tables">4 Plan, costs &amp; references</a><a href="#s-preview">Preview</a>
+  <a href="#s-school">1 School &amp; signatories</a><a href="#s-details">2 Research details</a><a href="#s-content">3 Content</a><a href="#s-figs">4 Graphs &amp; photos</a><a href="#s-tables">5 Plan, costs &amp; references</a><a href="#s-preview">Preview</a>
  </nav>
  <div class="acts" style="margin-bottom:14px">
   <button type="button" class="btn sm" data-act="sample">Fill with a sample</button>
@@ -222,7 +222,7 @@ body[data-type=completed] [data-only=proposal]{display:none}
     <div class="logo"><div class="pic" id="picR">Right</div><div><button type="button" class="btn sm" data-act="logo" data-v="logoR">Upload right logo</button> <button type="button" class="btn del" data-act="unlogo" data-v="logoR">Remove</button></div></div>
    </div>
    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-   <small style="margin-top:6px">Logos appear on the printed copy. Word files show the letterhead text only.</small>
+   <small style="margin-top:6px">Logos appear on the printed copy and in the Word file.</small>
   </div>
   <div class="f"><span class="lbl">Signatories on the approval sheet</span>
    <small>The researchers sign as “Prepared by”. Add the people who note, recommend and approve, in signing order.</small>
@@ -287,8 +287,38 @@ body[data-type=completed] [data-only=proposal]{display:none}
   <div class="f"><label for="c-dis">Plans for dissemination and utilization</label><small>How results will be shared (LAC session, research congress) and used.</small><textarea id="c-dis" data-k="dissem" rows="5"></textarea></div>
  </fieldset>
 
+<style>
+.figc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;background:var(--field)}
+.figc input,.figc select{background:var(--card)}
+.figc .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.figc .top b{font-size:15px}
+.figc .fl{display:block;font-size:13.5px;color:var(--mute);margin:0 0 10px}
+.figc .fl>input,.figc .fl>select{margin-top:3px;color:var(--ink)}
+.fgrid{border-collapse:separate;border-spacing:4px;margin:0 -4px}
+.fgrid td,.fgrid th{padding:0;vertical-align:middle}
+.fgrid input{min-width:84px;padding:8px 9px}
+.fgrid tr>:first-child input{min-width:136px}
+.fgrid th input{font-weight:600}
+.fgrid .x{border:0;background:none;color:var(--mute);min-width:44px;min-height:44px;cursor:pointer;font-size:18px;border-radius:8px}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:10px}
+.phs div{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);text-align:center}
+.phs img{display:block;width:100%;height:92px;object-fit:cover}
+</style>
+ <fieldset id="s-figs">
+  <legend>4 · Graphs &amp; photos</legend>
+  <p class="hint">Optional. Type or paste your numbers and the graph is drawn for you. Figures are numbered and captioned automatically, in the order they appear in the paper.</p>
+  <div id="figList"></div>
+  <div class="acts" style="margin-bottom:12px">
+   <button type="button" class="btn sm" data-act="fig" data-v="bar">Add a bar graph</button>
+   <button type="button" class="btn sm" data-act="fig" data-v="line">Add a line graph</button>
+   <button type="button" class="btn sm" data-act="fig" data-v="photo">Add photos</button>
+  </div>
+  <input type="file" id="figFile" accept="image/*" multiple hidden>
+  <p class="hint">Get parents’ written consent before using photos where learners can be recognized.</p>
+ </fieldset>
+
  <fieldset id="s-tables">
-  <legend>4 · Plan, costs &amp; references</legend>
+  <legend>5 · Plan, costs &amp; references</legend>
   <div class="f"><span class="lbl">Action research work plan and timelines</span>
    <div id="wpList"></div>
    <button type="button" class="btn sm" data-act="add" data-v="wp">Add an activity</button>
@@ -303,7 +333,7 @@ body[data-type=completed] [data-only=proposal]{display:none}
   <div data-only="completed">
    <div class="f"><label for="t-fin">Financial report</label><small>Actual expenses. Paste a table from Excel or type it.</small><textarea id="t-fin" data-k="fin" rows="5"></textarea></div>
   </div>
-  <div class="f"><label for="t-appx">Appendices</label><small>One title per line. A labeled divider page (Appendix A, B, …) is printed for each so you can insert the actual letters, tests and tools.</small><textarea id="t-appx" data-k="appx" rows="5"></textarea></div>
+  <div class="f"><label for="t-appx">Appendices</label><small>One title per line. A labeled divider page (Appendix A, B, …) is printed for each so you can insert the actual letters, tests and tools. Photos can be placed straight into an appendix in Part 4.</small><textarea id="t-appx" data-k="appx" rows="5"></textarea></div>
  </fieldset>
 </div>
 
@@ -337,14 +367,19 @@ const headDefaults=()=>Object.fromEntries(HEADS.map(([k,t])=>[k,t.replace(/ \((p
 const THEMES=['Teaching and Learning','Child Protection','Human Resource Development','Governance','Disaster Risk Reduction and Management (cross-cutting)','Gender and Development (cross-cutting)','Inclusive Education (cross-cutting)'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const now=new Date();
-const research=()=>({title:'',res:[{name:'',pos:''}],theme:THEMES[0],sy:(now.getMonth()>=5?now.getFullYear():now.getFullYear()-1)+'–'+(now.getMonth()>=5?now.getFullYear()+1:now.getFullYear()),date:MONTHS[now.getMonth()]+' '+now.getFullYear(),abstract:'',keywords:'',ack:'',context:'',innov:'',rq:'',part:'',gather:'',analysis:'',ethics:'',results:'',reflection:'',dissem:'',wp:[{act:'',time:'',who:'',out:''}],cost:[{item:'',qty:'',unit:'',uc:''}],fund:'School MOOE',refs:'',fin:'',appx:'',sample:false});
+const research=()=>({title:'',res:[{name:'',pos:''}],theme:THEMES[0],sy:(now.getMonth()>=5?now.getFullYear():now.getFullYear()-1)+'–'+(now.getMonth()>=5?now.getFullYear()+1:now.getFullYear()),date:MONTHS[now.getMonth()]+' '+now.getFullYear(),abstract:'',keywords:'',ack:'',context:'',innov:'',rq:'',part:'',gather:'',analysis:'',ethics:'',results:'',reflection:'',dissem:'',wp:[{act:'',time:'',who:'',out:''}],cost:[{item:'',qty:'',unit:'',uc:''}],fund:'School MOOE',refs:'',fin:'',appx:'',figs:[],sample:false});
 const defaults=()=>({v:1,type:'proposal',
  hdr:{region:'',division:'',district:'',school:'',address:'',sid:'',submit:'Schools Division Research Committee',logoL:'',logoR:''},
  fmt:{paper:'folio',font:'Times New Roman',size:'12',sp:'1.5',decl:true,marg:'bind',num:'roman'},
  heads:headDefaults(),
  sig:[{role:'Noted by:',name:'',pos:'School Head'},{role:'Recommending Approval:',name:'',pos:'Public Schools District Supervisor'},{role:'Approved:',name:'',pos:'Schools Division Superintendent'}],
  ...research()});
-const merge=o=>{const d=defaults();if(!o||typeof o!=='object')return d;const n={...d,...o};n.hdr={...d.hdr,...(o.hdr||{})};n.fmt={...d.fmt,...(o.fmt||{})};n.heads={...d.heads,...(o.heads||{})};for(const k of['sig','res','wp','cost'])n[k]=Array.isArray(o[k])?o[k]:d[k];return n};
+const str=v=>typeof v==='string'||typeof v==='number'?String(v):'';
+const cleanFig=f=>({kind:['bar','line','photo'].includes(f.kind)?f.kind:'bar',cap:str(f.cap),place:str(f.place)||'context',after:str(f.after),size:['s','m','l'].includes(f.size)?f.size:'m',unit:str(f.unit),vals:f.vals!==false,
+ series:(Array.isArray(f.series)?f.series:['']).slice(0,4).map(str),rows:(Array.isArray(f.rows)?f.rows:[]).slice(0,40).map(r=>(Array.isArray(r)?r:[]).slice(0,5).map(str)),
+ imgs:(Array.isArray(f.imgs)?f.imgs:[]).filter(m=>m&&goodImg(m.src)).map(m=>({src:m.src,w:+m.w||800,h:+m.h||600}))});
+function goodImg(u){return typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)}
+const merge=o=>{const d=defaults();if(!o||typeof o!=='object')return d;const n={...d,...o};n.hdr={...d.hdr,...(o.hdr||{})};n.fmt={...d.fmt,...(o.fmt||{})};n.heads={...d.heads,...(o.heads||{})};for(const k of['sig','res','wp','cost'])n[k]=Array.isArray(o[k])?o[k]:d[k];n.figs=(Array.isArray(o.figs)?o.figs:[]).filter(f=>f&&typeof f==='object').map(cleanFig);return n};
 let S=defaults();
 try{let raw=localStorage.getItem(KEY);if(!raw)for(const k of OLDKEYS){raw=localStorage.getItem(k);if(raw)break}if(raw)S=merge(JSON.parse(raw))}catch(e){}
 
@@ -358,13 +393,12 @@ const num=v=>parseFloat(String(v).replace(/[^\d.]/g,''))||0;
 const getK=k=>k.split('.').reduce((o,p)=>o?.[p],S);
 const setK=(k,v)=>{const ps=k.split('.');let o=S;while(ps.length>1)o=o[ps.shift()];o[ps[0]]=v};
 const names=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const goodImg=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(u);
 
 let toastT;
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)};
+const toast=(m,ms=3200)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)};
 let saveT;
-let wiped=false;
-const save=()=>{wiped=false;clearTimeout(saveT);saveT=setTimeout(()=>{if(!wiped)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)};
+let wiped=false,full=false;
+const save=()=>{wiped=false;clearTimeout(saveT);saveT=setTimeout(()=>{if(!wiped)try{localStorage.setItem(KEY,JSON.stringify(S));full=false}catch(e){if(!full&&S.figs.some(f=>f.imgs.length)){full=true;toast('Too many photos for this browser to remember. Press Save backup before you close the page.',7000)}}},300)};
 
 /* ---------- document builder ---------- */
 function docCSS(){
@@ -386,7 +420,7 @@ function docCSS(){
 .doc .up{text-transform:uppercase;font-weight:bold;letter-spacing:.5pt}
 .doc .ttl{font-weight:bold;font-size:${(+f.size||12)+2}pt;line-height:130%}
 .doc .b{font-weight:bold}
-.doc table.t{border-collapse:collapse;width:100%;margin:4pt 0 10pt}
+.doc table.t{border-collapse:collapse;width:calc(100% - 2px);margin:4pt 1px 10pt}
 .doc table.t td,.doc table.t th{border:1px solid #000;padding:3pt 5pt;vertical-align:top;font-size:${(+f.size||12)-1}pt;line-height:120%;text-align:left}
 .doc table.t th{font-weight:bold;text-align:center;background:#eeeeee}
 .doc table.t td.n{text-align:right}
@@ -403,9 +437,77 @@ function docCSS(){
 .doc .sn{margin:0;font-weight:bold;text-align:left;line-height:120%}
 .doc .sp{margin:0;text-align:left;line-height:120%}
 .doc .sline{margin:0;text-align:left;line-height:120%}
-.doc .apx{padding-top:3.2in}`;
+.doc .apx{padding-top:3.2in}
+.doc .fig{margin:8pt 0 12pt;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.doc .fig svg,.doc .fig img{display:inline-block;vertical-align:top}
+.doc .fig table{margin:0 auto;border-collapse:collapse}
+.doc .fig td{padding:3pt;text-align:center;vertical-align:middle;line-height:100%}
+.doc p.figcap{text-align:center;text-indent:0;margin:5pt 0 0;line-height:120%}`;
 }
-const PB='<br clear="all" style="page-break-before:always;break-before:page">';
+/* ---------- figures ---------- */
+const COL=['#1b4f91','#e8842c','#1f8f7a','#8a4fa3'];
+const PLACES=[['context','ctx'],['innov','inn'],['part','part'],['gather','gat'],['analysis','ana'],['ethics','eth'],['results','res'],['reflection','refl'],['dissem','dis']];
+const val=v=>{const t=String(v??'').replace(/[,\s₱%]/g,'').replace(/[−–]/g,'-');return t!==''&&isFinite(t)?+t:null};
+const fmtN=n=>(+n.toFixed(2)).toLocaleString('en-US');
+const appxList=()=>S.appx.split('\n').map(x=>x.trim()).filter(Boolean);
+const hasFig=f=>f.kind==='photo'?f.imgs.length>0:f.rows.some(r=>r.slice(1,f.series.length+1).some(v=>val(v)!==null));
+function placeOrder(){const C=S.type==='completed',o=C?['context','innov','part','gather','analysis','ethics','results','reflection','dissem']:['context','innov','part','gather','analysis','ethics','dissem'];return[...o,...appxList().map((_,i)=>'app:'+i)]}
+let FN=new Map();
+function numberFigs(){FN=new Map();let n=0;for(const p of placeOrder())figsAt(p).filter(hasFig).forEach(f=>FN.set(f,++n))}
+const paras=k=>String(S[k]||'').split('\n').filter(l=>{const t=l.trim();return t&&!l.includes('\t')&&!/^(table|figure)\s+\d+/i.test(t)&&!/^[-•*]\s+/.test(t)}).length;
+const posOf=f=>{const a=+f.after||0;return a&&a<=paras(f.place)?a:Infinity};
+const figsAt=p=>S.figs.filter(f=>f.place===p).sort((a,b)=>{const x=posOf(a),y=posOf(b);return x===y?0:x-y});
+const textW=()=>(PAPER[S.fmt.paper]||PAPER.folio)[2]-(S.fmt.marg==='even'?192:240);
+let sid=0;
+function wrap(t,max){const w=String(t).split(/\s+/),o=[];let c='';for(const x of w){if(c&&(c+' '+x).length>max){o.push(c);c=x}else c=c?c+' '+x:x}if(c)o.push(c);return o.slice(0,4).map((l,i)=>l.length>max+3?l.slice(0,max+1)+'…':(i===3&&o.length>4?l+'…':l))}
+function chart(f){
+ const id='h'+(++sid),W=Math.round(textW()*({s:.5,m:.75,l:1})[f.size]*1.12),font=`font-family="${esc(S.fmt.font)}, serif"`,ns=f.series.length;
+ const rows=f.rows.filter(r=>str(r[0]).trim()||r.slice(1,ns+1).some(v=>val(v)!==null));
+ const V=rows.map(r=>f.series.map((_,j)=>val(r[j+1]))),all=V.flat().filter(v=>v!==null);
+ let lo=Math.min(...all),hi=Math.max(...all);
+ if(f.kind==='bar'||lo>=0&&lo<hi*.5){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+ if(lo===hi){lo-=lo?Math.abs(lo)*.1:0;hi+=hi?Math.abs(hi)*.1:1}
+ const raw=(hi-lo)/5,mag=10**Math.floor(Math.log10(raw)),whole=all.every(Number.isInteger),st=Math.max(whole?1:0,(whole&&mag<10?[1,2,5,10]:[1,2,2.5,5,10]).map(k=>k*mag).find(k=>k>=raw*.999));
+ let y0=Math.floor(lo/st+1e-9)*st,y1=Math.ceil(hi/st-1e-9)*st;
+ if(f.vals&&hi>y1-st*.25&&hi>0)y1+=st;
+ if(f.vals&&lo<0&&lo<y0+st*.25)y0-=st;
+ const ticks=[];for(let t=y0;t<=y1+st*1e-6;t+=st)ticks.push(+t.toFixed(10));
+ // legend
+ const leg=ns>1,items=f.series.map((n,j)=>(n.trim()||'Series '+(j+1)).slice(0,60));let lx=0,ly=0;const lp=items.map(t=>{const w=30+t.length*7;if(lx&&lx+w>W-20){lx=0;ly++}const q=[lx,ly];lx+=w+10;return q});
+ const lh=leg?(ly+1)*20+8:0;
+ const L=(f.unit.trim()?26:6)+Math.max(...ticks.map(t=>fmtN(t).length))*7.2+10,T=lh+14,PH=Math.round(Math.max(160,Math.min(260,W*.45))),Rr=12,PW=W-L-Rr,band=PW/rows.length;
+ const lab=rows.map(r=>wrap(r[0],Math.max(5,Math.floor(band/6.6)))),step=f.kind==='line'&&band<26?Math.ceil(26/band):1,nl=Math.max(1,...lab.map(l=>l.length)),H=T+PH+12+nl*15+4;
+ const Y=v=>T+PH-(v-y0)/(y1-y0)*PH,X=i=>L+band*(i+.5);
+ const mark=(j,x,y)=>{const a=`fill="${COL[j]}" stroke="#fff" stroke-width="1.5"`;return j===0?`<circle cx="${x}" cy="${y}" r="5" ${a}/>`:j===1?`<rect x="${x-4.8}" y="${y-4.8}" width="9.6" height="9.6" ${a}/>`:j===2?`<path d="M${x} ${y-6}l6 10.5h-12z" ${a}/>`:`<path d="M${x} ${y-6.5}l6.5 6.5-6.5 6.5-6.5-6.5z" ${a}/>`};
+ const fill=j=>j<2?COL[j]:`url(#${id}p${j})`;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Math.round(H)}" WHERE role="img" aria-label="${esc(f.cap||'Graph')}" ${font} font-size="13" fill="#111"><defs>${[2,3].map(j=>`<pattern id="${id}p${j}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${j===2?45:-45})"><rect width="7" height="7" fill="${COL[j]}"/><rect width="2" height="7" fill="#fff" fill-opacity=".75"/></pattern>`).join('')}</defs><rect width="${W}" height="${Math.round(H)}" fill="#fff"/>`;
+ if(leg)o+=items.map((t,j)=>{const x=L+lp[j][0]*(PW/(W-20)),y=14+lp[j][1]*20;return(f.kind==='bar'?`<rect x="${x}" y="${y-10}" width="13" height="12" fill="${fill(j)}"/>`:`<path d="M${x-3} ${y-4}h20" stroke="${COL[j]}" stroke-width="2"/>`+mark(j,x+7,y-4))+`<text x="${x+22}" y="${y}">${esc(t)}</text>`}).join('');
+ o+=ticks.map(t=>`<path d="M${L} ${Y(t)}H${W-Rr}" stroke="${Math.abs(t)<st*1e-6?'#444':'#ddd'}" stroke-width="1"/><text x="${L-8}" y="${Y(t)+4.5}" text-anchor="end" fill="#333">${fmtN(t)}</text>`).join('');
+ if(f.unit.trim())o+=`<text transform="translate(14 ${T+PH/2}) rotate(-90)" text-anchor="middle">${esc(f.unit.trim())}</text>`;
+ const vt=(x,y,t,fs=12.5)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`;
+ if(f.kind==='bar'){const bw=Math.min(54,(band*.76)/ns-2),g=(bw+2)*ns-2;
+  V.forEach((r,i)=>r.forEach((v,j)=>{if(v===null)return;const x=X(i)-g/2+j*(bw+2),a=Y(Math.max(v,0)),b=Y(Math.min(v,0)),h=b-a,q=Math.min(3,h,bw/2),x2=x+bw;
+   o+=v>=0?`<path d="M${x} ${b}V${a+q}q0 ${-q} ${q} ${-q}H${x2-q}q${q} 0 ${q} ${q}V${b}z" fill="${fill(j)}"/>`:`<path d="M${x} ${a}V${b-q}q0 ${q} ${q} ${q}H${x2-q}q${q} 0 ${q} ${-q}V${a}z" fill="${fill(j)}"/>`;
+   if(f.vals){const t=fmtN(v),fs=Math.min(12.5,(bw+2)/t.length/.54);if(fs>=8.5)o+=vt(x+bw/2,v>=0?a-5:b+14,t,fs)}}))}
+ else{f.series.forEach((_,j)=>{let d='',pen=false;V.forEach((r,i)=>{if(r[j]===null){pen=false;return}d+=(pen?'L':'M')+X(i)+' '+Y(r[j]);pen=true});
+   o+=`<path d="${d}" fill="none" stroke="${COL[j]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+   V.forEach((r,i)=>{if(r[j]!==null)o+=mark(j,X(i),Y(r[j]))})});
+  if(f.vals&&band>=26)V.forEach((r,i)=>{const q=r.filter(v=>v!==null);if(!q.length)return;const mx=Math.max(...q),mn=Math.min(...q);o+=vt(X(i),Y(mx)-10,fmtN(mx));if(mn!==mx)o+=vt(X(i),Y(mn)+20,fmtN(mn))})}
+ o+=lab.map((l,i)=>i%step?'':l.map((t,k)=>`<text x="${X(i)}" y="${T+PH+18+k*15}" text-anchor="middle">${esc(t)}</text>`).join('')).join('');
+ return{svg:o+'</svg>',w:W,h:Math.round(H)}}
+function figHTML(f,mode){
+ const pv=mode==='pv';
+ if(!hasFig(f))return pv?`<p class="ph" style="text-align:center">${f.kind==='photo'?'No photo chosen yet':'Type numbers to draw this graph'}</p>`:'';
+ const full=textW(),w=Math.round(full*({s:.5,m:.75,l:1})[f.size]);let body;
+ const im=(m,mw,mh)=>{const k=Math.min(mw/m.w,mh/m.h),a=Math.round(m.w*k),b=Math.round(m.h*k);return`<img src="${m.src}" width="${a}" height="${b}" style="width:${a}px;height:${b}px" alt="${esc(f.cap||'Photo')}">`};
+ if(f.kind==='photo'){if(f.imgs.length===1)body=im(f.imgs[0],w,f.size==='l'?620:480);
+  else{const c=f.imgs.length>4&&f.size==='l'?3:2,cw=Math.floor(w/c)-10;let h='';for(let i=0;i<f.imgs.length;i+=c)h+='<tr>'+f.imgs.slice(i,i+c).map(m=>`<td>${im(m,cw,cw*1.15)}</td>`).join('')+(f.imgs.length>c?'<td></td>'.repeat(Math.max(0,i+c-f.imgs.length)):'')+'</tr>';body=`<table class="pt">${h}</table>`}}
+ else{const g=chart(f),h=Math.round(g.h*w/g.w);if(mode==='word')body=`<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(g.svg.replace('WHERE',`width="${g.w}" height="${g.h}"`))}" width="${w}" height="${h}" alt="${esc(f.cap||'Graph')}">`;
+  else body=g.svg.replace('WHERE',`width="${w}" height="${h}" style="width:${w}px;height:${h}px;max-width:100%"`)}
+ return`<div class="fig">${body}<p class="figcap"><b>Figure ${FN.get(f)}.</b> ${esc(f.cap.trim())||(pv?'<span class="ph">Caption</span>':'')}</p></div>`}
+function sec(k,mode){const fs=figsAt(k),h=n=>fs.filter(f=>posOf(f)===n).map(f=>figHTML(f,mode)).join('');
+ if(!fs.length)return rich(S[k],mode==='pv');
+ let n=0;const t=rich(S[k],mode==='pv').replace(/<p class="ind">.*?<\/p>/gs,m=>m+h(++n));return t+h(Infinity)}
 function rich(t,pv){
  if(!t||!t.trim())return pv?'<p class="ph">Not yet written</p>':'';
  const L=t.replace(/\r/g,'').split('\n');let out='',tb=[];
@@ -430,7 +532,7 @@ function pages(mode){ // mode: 'pv' | 'print' | 'word'
  const pv=mode==='pv',word=mode==='word',C=S.type==='completed',H=S.hdr,ppl=people(),ph=t=>pv?`<span class="ph">${t}</span>`:'';
  const title=S.title.trim()?esc(S.title.trim().toUpperCase()):ph('Research title');
  const by=ppl.length?esc(names(ppl.map(p=>p.name.trim()))):ph('Researcher');
- const P=[];
+ const P=[];numberFigs();
  // title page
  P.push(`${gap(2)}<p class="c up">${C?'Completed Action Research':'Action Research Proposal'}</p>${gap(3)}<p class="c ttl">${title}</p>${gap(3)}
 <p class="c">${C?'A completed action research':'An action research proposal'} submitted to the<br>${esc(H.submit.trim()||'Schools Division Research Committee')}${H.division.trim()?'<br>'+esc(H.division):''}</p>${gap(2)}
@@ -457,14 +559,14 @@ ${grid((ppl.length?ppl:[{name:'',pos:'Researcher'}]).map((p,i)=>sigCell(p.name,p
  // body
  const rqs=S.rq.split('\n').map(s=>s.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()).filter(Boolean);
  const rqH=rqs.length?`<p class="ind">This action research ${C?'sought':'seeks'} to answer the following questions:</p>`+rqs.map((q,i)=>`<p class="q">${i+1}.&nbsp;&nbsp;${esc(q)}</p>`).join(''):(pv?'<p class="ph">Not yet written</p>':'');
- const meth=`<h3>a. ${hd('part')}</h3>${rich(S.part,pv)}<h3>b. ${hd('gat')}</h3>${rich(S.gather,pv)}<h3>c. ${hd('ana')}</h3>${rich(S.analysis,pv)}${S.ethics.trim()?`<h3>d. ${hd('eth')}</h3>${rich(S.ethics,pv)}`:''}`;
+ const meth=`<h3>a. ${hd('part')}</h3>${sec('part',mode)}<h3>b. ${hd('gat')}</h3>${sec('gather',mode)}<h3>c. ${hd('ana')}</h3>${sec('analysis',mode)}${S.ethics.trim()||figsAt('ethics').some(hasFig)?`<h3>d. ${hd('eth')}</h3>${sec('ethics',mode)}`:''}`;
  const wpRows=S.wp.filter(w=>w.act.trim()||w.time.trim());
  const wpH=wpRows.length?`<table class="t"><tr><th>Activities</th><th>Timeline</th><th>Persons Involved</th><th>Expected Output</th></tr>${wpRows.map(w=>`<tr><td>${esc(w.act)}</td><td>${esc(w.time)}</td><td>${esc(w.who)}</td><td>${esc(w.out)}</td></tr>`).join('')}</table>`:(pv?'<p class="ph">No activities yet</p>':'');
  const cRows=S.cost.filter(c=>c.item.trim());let tot=0;
  const costH=cRows.length?`<table class="t"><tr><th>Particulars</th><th>Quantity</th><th>Unit</th><th>Unit Cost</th><th>Amount</th></tr>${cRows.map(c=>{const a=num(c.qty)*num(c.uc);tot+=a;return`<tr><td>${esc(c.item)}</td><td class="n">${esc(c.qty)}</td><td>${esc(c.unit)}</td><td class="n">${peso(num(c.uc))}</td><td class="n">${peso(a)}</td></tr>`}).join('')}<tr class="tot"><td colspan="4">TOTAL</td><td class="n">${peso(tot)}</td></tr></table>${S.fund.trim()?`<p style="text-align:left">Source of fund: ${esc(S.fund)}</p>`:''}`:(pv?'<p class="ph">No items yet</p>':'');
  const innT=C?hd('innC'):hd('innP');
- const secs=C?[[hd('ctx'),rich(S.context,pv)],[innT,rich(S.innov,pv)],[hd('rq'),rqH],[hd('meth'),meth],[hd('res'),rich(S.results,pv)+(S.reflection.trim()||pv?`<h3>${hd('refl')}</h3>${rich(S.reflection,pv)}`:'')],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),rich(S.dissem,pv)]]
-  :[[hd('ctx'),rich(S.context,pv)],[hd('rq'),rqH],[innT,rich(S.innov,pv)],[hd('meth'),meth],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),rich(S.dissem,pv)]];
+ const secs=C?[[hd('ctx'),sec('context',mode)],[innT,sec('innov',mode)],[hd('rq'),rqH],[hd('meth'),meth],[hd('res'),sec('results',mode)+(S.reflection.trim()||figsAt('reflection').some(hasFig)||pv?`<h3>${hd('refl')}</h3>${sec('reflection',mode)}`:'')],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),sec('dissem',mode)]]
+  :[[hd('ctx'),sec('context',mode)],[hd('rq'),rqH],[innT,sec('innov',mode)],[hd('meth'),meth],[hd('wp'),wpH],[hd('cost'),costH],[hd('dis'),sec('dissem',mode)]];
  P.push(`<p class="c ttl" style="margin-bottom:10pt">${title}</p>`+secs.map((s,i)=>`<h2>${numb(i+1)}${s[0]}</h2>${s[1]}`).join(''));
  let n=secs.length;
  const refs=S.refs.split('\n').map(s=>s.trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
@@ -472,7 +574,7 @@ ${grid((ppl.length?ppl:[{name:'',pos:'Researcher'}]).map((p,i)=>sigCell(p.name,p
  if(C&&(S.fin.trim()||pv))refPg+=`<h2>${numb(++n)}${hd('fin')}</h2>${rich(S.fin,pv)}`;
  P.push(refPg);
  const ap=S.appx.split('\n').map(s=>s.trim()).filter(Boolean);
- ap.forEach((a,i)=>P.push(`<div class="apx"><p class="c up">Appendix ${String.fromCharCode(65+(i%26))}</p><p class="c b">${esc(a)}</p></div>`));
+ ap.forEach((a,i)=>{const F=figsAt('app:'+i).map(f=>figHTML(f,mode)).join('');P.push(`<div class="${F?'apf':'apx'}"><p class="c up">Appendix ${String.fromCharCode(65+(i%26))}</p><p class="c b">${esc(a)}</p>${F}</div>`)});
  return P}
 
 function fname(ext){const t=(S.title.trim()||'Action Research').replace(/[^\p{L}\p{N} _-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,60);return`${S.type==='completed'?'Completed AR':'AR Proposal'} - ${t}.${ext}`}
@@ -490,12 +592,74 @@ html,body{margin:0;background:#fff}
 ${docCSS()}</style></head><body><div class="note">Print this with <b>Ctrl + P</b> (or ⌘ + P). Choose paper size <b>${esc(S.fmt.paper==='folio'?'Folio / 8.5 × 13 in':S.fmt.paper.toUpperCase())}</b>, margins <b>Default</b>, and turn off headers and footers.</div>
 <div class="doc">${pages('print').map(x=>`<section class="pg">${x}</section>`).join('')}</div>
 ${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),500))<\/script>':''}</body></html>`}
-function wordHTML(){
- const p=PAPER[S.fmt.paper]||PAPER.folio;
- return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(S.title)}</title>
-<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
-<style>@page Section1{size:${p[0]} ${p[1]};margin:${MG()}}div.Section1{page:Section1}
-${docCSS()}</style></head><body><div class="Section1"><div class="doc">${pages('word').join(PB)}</div></div></body></html>`}
+/* ---------- Word file (.docx) ---------- */
+function zip(files){ // stored, no compression
+ const T=zip.t??=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n});
+ const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+ const te=new TextEncoder(),out=[],cd=[];let off=0,cs=0;
+ for(const[name,data]of files){const nb=te.encode(name),b=typeof data==='string'?te.encode(data):data,c=crc(b);
+  const h=(sig,central)=>{const v=new DataView(new ArrayBuffer(central?46:30));let p=0;const w2=x=>{v.setUint16(p,x,true);p+=2},w4=x=>{v.setUint32(p,x,true);p+=4};w4(sig);if(central)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x5C21);w4(c);w4(b.length);w4(b.length);w2(nb.length);w2(0);if(central){w2(0);w2(0);w2(0);w4(0);w4(off)}return new Uint8Array(v.buffer)};
+  const ch=h(0x02014b50,true);cd.push(ch,nb);cs+=ch.length+nb.length;const lh=h(0x04034b50,false);out.push(lh,nb,b);off+=lh.length+nb.length+b.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ const all=[...out,...cd,new Uint8Array(e.buffer)],r=new Uint8Array(all.reduce((n,a)=>n+a.length,0));let p=0;for(const a of all){r.set(a,p);p+=a.length}return r}
+async function docxBytes(){
+ const F=S.fmt,pt=+F.size||12,line=Math.max(240,Math.round(209*(+F.sp||1.5))),pg=PAPER[F.paper]||PAPER.folio,PWt=pg[2]*15,PHt=pg[3]*15,ML=F.marg==='even'?1440:2160,CW=PWt-ML-1440;
+ const x=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const media=[],doc=new DOMParser().parseFromString(pages('word').map(h=>`<section>${h}</section>`).join(''),'text/html');
+ async function pic(el){let src=el.getAttribute('src'),w=+el.getAttribute('width'),h=+el.getAttribute('height');
+  const m=await loadImg(src);if(!w){h=82;w=Math.round(m.naturalWidth*h/m.naturalHeight)}
+  if(!/^data:image\/(png|jpeg);/.test(src)){const c=document.createElement('canvas'),k=src.startsWith('data:image/svg')?2.5:1;c.width=m.naturalWidth*k;c.height=m.naturalHeight*k;const g=c.getContext('2d');g.drawImage(m,0,0,c.width,c.height);src=c.toDataURL('image/png')}
+  const n=media.length+1,ext=src.startsWith('data:image/png')?'png':'jpeg';media.push([`word/media/image${n}.${ext}`,Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))]);
+  const cx=w*9525,cy=h*9525,al=x(el.getAttribute('alt')||'');
+  return`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Image ${n}" descr="${al}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="Image ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="img${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}
+ const rpr=s=>'<w:rPr>'+(s.font?`<w:rFonts w:ascii="${s.font}" w:hAnsi="${s.font}" w:cs="${s.font}"/>`:'')+(s.b?'<w:b/>':'')+(s.i?'<w:i/>':'')+(s.caps?'<w:caps/>':'')+(s.sz?`<w:sz w:val="${Math.round(s.sz*2)}"/>`:'')+'</w:rPr>';
+ async function runs(node,s){let o='';for(const c of node.childNodes){
+  if(c.nodeType===3){const t=c.data.replace(/[ \t\r\n]+/g,' ');if(t&&!(t===' '&&!o))o+=`<w:r>${rpr(s)}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`}
+  else if(c.nodeType===1){const g=c.tagName;if(g==='BR')o+='<w:r><w:br/></w:r>';else if(g==='IMG')o+=await pic(c);else o+=await runs(c,{...s,b:s.b||g==='B',i:s.i||g==='I'})}}return o}
+ async function para(el,c){ // c: context {brk,td,ind,sz}
+  const k=el.classList,has=n=>k.contains(n),g=el.tagName,st=el.getAttribute('style')||'';
+  let s={sz:c.sz,b:c.b},P={jc:c.jc||'both',a:120,b:0,ln:c.ln||line,l:c.ind||0,f:0,keep:false};
+  if(has('ind'))P.f=720;if(has('c'))P.jc='center';if(has('up')){s.b=s.caps=true}if(has('b'))s.b=true;
+  if(has('ttl')){s.b=true;s.sz=pt+2;P.ln=312}
+  if(has('bul')){P.l=720;P.f=-360;P.jc='left'}if(has('ref')){P.l=720;P.f=-720;P.jc='left'}if(has('q')){P.l=720;P.f=-432;P.jc='left'}
+  if(has('cap')){s.b=true;P.keep=true;P.b=160;P.jc='left'}if(has('figcap')){P.jc='center';P.b=100;P.a=240;P.ln=288}
+  if(has('role')){P.jc='left';P.a=520;P.keep=true}if(has('sn')||has('sp')||has('sline')){P.jc='left';P.a=0;P.ln=288;s.b=has('sn');P.keep=has('sn')}
+  if(g==='H2'){s.b=s.caps=true;P.keep=true;P.jc=has('c')?'center':'left';P.b=has('c')?0:280}if(g==='H3'){s.b=true;P.keep=true;P.jc='left';P.l=360;P.b=200;P.a=80}
+  if(g==='DIV'){P.jc='center';P.a=0;P.ln=276;s.sz=has('sm')?9.5:has('dep')?16:11;if(has('dep'))s.font='Old English Text MT'}
+  if(g==='TD'||g==='TH'){P.a=0;P.ln=264;P.jc=g==='TH'||c.pt?'center':has('n')?'right':'left';s.sz=c.pt?0:pt-1;s.b=g==='TH'||el.parentNode.classList.contains('tot')}
+  if(/margin:0/.test(st))P.a=0;if(/text-align:left/.test(st))P.jc='left';if(c.before){P.b=c.before;c.before=0}if(c.fig&&g!=='P')P.keep=true;
+  const brk=c.brk;c.brk=false;
+  return`<w:p><w:pPr>${P.keep?'<w:keepNext/>':''}${brk?'<w:pageBreakBefore/>':''}<w:spacing w:before="${P.b}" w:after="${P.a}" w:line="${P.ln}" w:lineRule="auto"/><w:ind w:left="${P.l}" ${P.f<0?`w:hanging="${-P.f}"`:`w:firstLine="${P.f}"`}/><w:jc w:val="${P.jc}"/></w:pPr>${await runs(el,s)}</w:p>`}
+ const tiny=(brk=false,a=0)=>`<w:p><w:pPr>${brk?'<w:pageBreakBefore/>':''}<w:spacing w:before="0" w:after="${a}" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>`;
+ function colW(rows,n){const m=Array(n).fill(6);for(const r of rows)if(r.cells.length===n)[...r.cells].forEach((d,i)=>{m[i]=Math.max(m[i],Math.min(26,d.textContent.length))});const q=m.map(v=>v+3),t=q.reduce((a,b)=>a+b,0);return q.map(v=>Math.floor(CW*v/t))}
+ async function table(el,c){const k=el.classList,t=k.contains('t'),lh=k.contains('lh'),ptb=k.contains('pt'),rows=[...el.rows],n=Math.max(...rows.map(r=>[...r.cells].reduce((q,d)=>q+d.colSpan,0)));
+  const cw=lh?[1512,CW-3024,1512]:t?colW(rows,n):Array(n).fill(Math.floor(CW/n));let o='';
+  if(c.brk){o+=tiny(true);c.brk=false}
+  const bd=t?'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>':'';
+  o+=`<w:tbl><w:tblPr><w:tblW w:w="${CW}" w:type="dxa"/>${ptb?'<w:jc w:val="center"/>':''}${bd}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${t?100:ptb?60:0}" w:type="dxa"/><w:right w:w="${t?100:ptb?60:lh?0:200}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  for(const[ri,r]of rows.entries()){o+=`<w:tr><w:trPr><w:cantSplit/>${t&&!ri&&rows.length>1?'<w:tblHeader/>':''}</w:trPr>`;let ci=0;
+   for(const d of r.cells){const sp=d.colSpan,w=cw.slice(ci,ci+sp).reduce((a,b)=>a+b,0);ci+=sp;const kids=[...d.children].some(e=>/^(P|DIV)$/.test(e.tagName));
+    let inner='';const cc={ind:/padding-left:25%/.test(d.getAttribute('style')||'')?Math.round(CW*.25):0,pt:ptb};
+    if(kids)inner=await blocks(d,cc);else inner=await para(d,cc);
+    if(k.contains('st'))inner+=tiny(false,280);
+    o+=`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${sp>1?`<w:gridSpan w:val="${sp}"/>`:''}${d.tagName==='TH'?'<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>':''}${lh||ptb?'<w:vAlign w:val="center"/>':''}</w:tcPr>${inner}</w:tc>`}
+   while(ci++<n)o+=`<w:tc><w:tcPr><w:tcW w:w="${cw[0]}" w:type="dxa"/></w:tcPr>${tiny()}</w:tc>`;
+   o+='</w:tr>'}
+  return o+'</w:tbl>'+tiny(false,t?180:0)}
+ async function blocks(root,c){let o='';for(const e of root.children){const g=e.tagName;
+  if(g==='TABLE')o+=await table(e,c);
+  else if(g==='HR')o+='<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="40" w:after="160" w:line="120" w:lineRule="exact"/></w:pPr></w:p>';
+  else if(g==='IMG'){const b=c.brk;c.brk=false;o+=`<w:p><w:pPr><w:keepNext/>${b?'<w:pageBreakBefore/>':''}<w:spacing w:before="160" w:after="0"/><w:jc w:val="center"/></w:pPr>${await pic(e)}</w:p>`}
+  else if(g==='DIV'&&/^(fig|apx|apf)$/.test(e.className)){if(e.className==='apx')c.before=4600;o+=await blocks(e,c)}
+  else o+=await para(e,c)}return o}
+ let body='',i=0;for(const sc of doc.querySelectorAll('section'))body+=await blocks(sc,{brk:i++>0});
+ const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships',CT='application/vnd.openxmlformats-officedocument.wordprocessingml.',fo=x(F.font);
+ return zip([['[Content_Types].xml',`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${CT}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${CT}styles+xml"/><Override PartName="/word/footer1.xml" ContentType="${CT}footer+xml"/></Types>`],
+ ['_rels/.rels',`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="${RT}/officeDocument" Target="word/document.xml"/></Relationships>`],
+ ['word/_rels/document.xml.rels',`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="st" Type="${RT}/styles" Target="styles.xml"/><Relationship Id="ft" Type="${RT}/footer" Target="footer1.xml"/>${media.map(([n],q)=>`<Relationship Id="img${q+1}" Type="${RT}/image" Target="${n.slice(5)}"/>`).join('')}</Relationships>`],
+ ['word/styles.xml',`${H}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${fo}" w:hAnsi="${fo}" w:eastAsia="${fo}" w:cs="${fo}"/><w:sz w:val="${pt*2}"/><w:lang w:val="en-PH"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+ ['word/footer1.xml',`${H}<w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`],
+ ['word/document.xml',`${H}<w:document ${W} xmlns:r="${RT}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="ft"/><w:pgSz w:w="${PWt}" w:h="${PHt}"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="${ML}" w:header="720" w:footer="720" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`],...media])}
 
 /* ---------- preview ---------- */
 let pvT;
@@ -504,7 +668,7 @@ function preview(){
  const p=PAPER[S.fmt.paper]||PAPER.folio;
  $('pvin').style.width=p[2]+'px';
  $('pvin').innerHTML=pages('pv').map(x=>`<div class="sheet doc" style="width:${p[2]}px;min-height:${p[3]}px;padding:${MG()}">${x}</div>`).join('');
- fit();status()}
+ fit();status();figLabels()}
 const queue=()=>{clearTimeout(pvT);pvT=setTimeout(preview,180)};
 function fit(){const w=$('pvwrap').clientWidth,p=PAPER[S.fmt.paper]||PAPER.folio,k=Math.min(1,w/p[2]);$('pvin').style.transform=`scale(${k})`;$('pvwrap').style.height=($('pvin').offsetHeight*k)+'px'}
 const ro=new ResizeObserver(fit);ro.observe($('pvwrap'));
@@ -517,6 +681,7 @@ function status(){
  if(!people().length)miss.unshift('researcher name');
  for(const[k,l]of[['school','school name'],['division','division'],['region','region']])if(!S.hdr[k].trim())miss.unshift(l);
  if(!S.wp.some(w=>w.act.trim()))miss.push('work plan');
+ S.figs.forEach(f=>{const n=FN.get(f);if(n&&!f.cap.trim())miss.push('caption of Figure '+n)});
  const sg=S.sig.filter(s=>!s.name.trim()).map(s=>'name of the “'+(s.role.replace(/:$/,'').trim()||'signatory')+'” signatory');
  const el=$('status');el.textContent='';
  const b=document.createElement('b');
@@ -542,26 +707,52 @@ function lists(){
  $('sigList').innerHTML=S.sig.map((s,i)=>`<div class="item">${head('sig',i,'Signatory '+(i+1))}<div class="g">${inp('sig',i,'role','Label, e.g. Noted by:')}</div><div class="g g2">${inp('sig',i,'name','Full name')}${inp('sig',i,'pos','Position')}</div></div>`).join('');
  $('wpList').innerHTML=S.wp.map((w,i)=>`<div class="item">${head('wp',i,'Activity '+(i+1))}<div class="g">${inp('wp',i,'act','Activity, e.g. Administer the pretest')}</div><div class="g g2">${inp('wp',i,'time','Timeline, e.g. January 5–9, 2027')}${inp('wp',i,'who','Persons involved')}</div><div class="g">${inp('wp',i,'out','Expected output')}</div></div>`).join('');
  $('costList').innerHTML=S.cost.map((c,i)=>`<div class="item">${head('cost',i,'Item '+(i+1))}<div class="g g4">${inp('cost',i,'item','Particulars')}${inp('cost',i,'qty','Qty','inputmode="decimal"')}${inp('cost',i,'unit','Unit')}${inp('cost',i,'uc','Unit cost','inputmode="decimal"')}</div><p class="amt" id="amt${i}"></p></div>`).join('');
- amounts()}
+ figForm();amounts()}
+const figWhere=()=>[...PLACES.map(([k,h])=>[k,(S.heads[h==='inn'?(S.type==='completed'?'innC':'innP'):h]||'').trim()||headDefaults()[h==='inn'?'innC':h]]),...appxList().map((t,i)=>['app:'+i,'Appendix '+String.fromCharCode(65+i%26)+': '+t])];
+const opt=(L,v)=>L.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+function figForm(){const W=figWhere();
+ $('figList').innerHTML=S.figs.map((f,i)=>{const fi=(k,l,ph='')=>`<label class="fl">${l}<input data-fig="${i}" data-f="${k}" value="${esc(f[k])}" placeholder="${ph}"></label>`,sel=(k,l,L)=>`<label class="fl">${l}<select data-fig="${i}" data-f="${k}">${opt(L,f[k])}</select></label>`;
+  let body;
+  if(f.kind==='photo')body=`<div class="phs">${f.imgs.map((m,j)=>`<div><img src="${m.src}" alt="Photo ${j+1}"><button type="button" class="btn del" data-act="phdel" data-i="${i}" data-j="${j}">Remove</button></div>`).join('')}</div><button type="button" class="btn sm" data-act="phadd" data-i="${i}" style="margin-bottom:12px">${f.imgs.length?'Add more photos':'Choose photos'}</button>`;
+  else body=`<span class="fl">Your numbers. Fill in the boxes, or copy a table from Excel and paste it into any box.</span><div class="scroll"><table class="fgrid"><tr><th><input value="" disabled aria-label="Labels column" placeholder="Label"></th>${f.series.map((n,j)=>`<th><input data-fig="${i}" data-s="${j}" value="${esc(n)}" placeholder="${j?'Posttest':'Pretest'}" aria-label="Name of column ${j+1}"></th>`).join('')}<th></th></tr>${f.rows.map((r,y)=>`<tr>${Array.from({length:f.series.length+1},(_,x)=>`<td><input data-fig="${i}" data-r="${y}" data-c="${x}" value="${esc(r[x]||'')}" placeholder="${x?'0':'e.g. Section A'}" aria-label="Row ${y+1}, ${x?'value '+x:'label'}"${x?' inputmode="decimal"':''}></td>`).join('')}<td>${f.rows.length>1?`<button type="button" class="x" data-act="rowdel" data-i="${i}" data-j="${y}" aria-label="Remove row ${y+1}">×</button>`:''}</td></tr>`).join('')}</table></div>
+<div class="acts" style="margin:6px 0 12px"><button type="button" class="btn sm" data-act="rowadd" data-i="${i}">Add row</button>${f.series.length<4?`<button type="button" class="btn sm" data-act="coladd" data-i="${i}">Add column</button>`:''}${f.series.length>1?`<button type="button" class="btn del" data-act="coldel" data-i="${i}">Remove last column</button>`:''}</div>
+<div class="g2 g" style="display:grid;gap:0 10px">${sel('kind','Graph type',[['bar','Bar graph'],['line','Line graph']])}${fi('unit','Label beside the numbers (optional)','e.g. Mean WCPM')}</div><label class="chk"><input type="checkbox" data-fig="${i}" data-f="vals"${f.vals?' checked':''}> Show the values on the graph</label>`;
+  return`<div class="figc"><div class="top"><b data-fn="${i}"></b><button type="button" class="btn del" data-act="figdel" data-i="${i}">Remove</button></div>${fi('cap','Caption (“Figure” and its number are added for you)',f.kind==='photo'?'e.g. Reading buddies during a session':'e.g. Pretest and posttest mean scores')}${body}<div class="g2 g" style="display:grid;gap:0 10px">${sel('place','Where it goes',W.some(w=>w[0]===f.place)?W:[...W,[f.place,'Choose a place']])}${f.place.startsWith('app:')?'<span></span>':sel('after','Position',[['','At the end of the section'],...Array.from({length:12},(_,n)=>[String(n+1),'After paragraph '+(n+1)])])}</div>${sel('size','Size on the page',[['s','Small (half width)'],['m','Medium'],['l','Full width']])}</div>`}).join('');figLabels()}
+function figLabels(){document.querySelectorAll('[data-fn]').forEach(e=>{const f=S.figs[+e.dataset.fn];if(!f)return;const k={bar:'Bar graph',line:'Line graph',photo:'Photos'}[f.kind],n=FN.get(f);e.textContent=n?`Figure ${n} · ${k}`:hasFig(f)?`${k} · not printed in a ${S.type==='completed'?'paper without this place':'proposal; choose another place'}`:`${k} · empty`})}
 function amounts(){let t=0;S.cost.forEach((c,i)=>{const a=num(c.qty)*num(c.uc);t+=a;const e=$('amt'+i);if(e)e.textContent=a?'Amount: '+peso(a):''});$('costTot').textContent='Total: '+peso(t)}
 
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.k){setK(t.dataset.k,t.type==='checkbox'?t.checked:t.value)}
+ else if(t.dataset.fig){const f=S.figs[+t.dataset.fig];if(!f)return;if(t.dataset.s)f.series[+t.dataset.s]=t.value;else if(t.dataset.r)f.rows[+t.dataset.r][+t.dataset.c]=t.value;else f[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='place')setTimeout(figForm)}
  else if(t.dataset.list){S[t.dataset.list][+t.dataset.i][t.dataset.f]=t.value;if(t.dataset.list==='cost')amounts()}
  else return;
  save();queue()});
-document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]')){save();preview()}});
+document.addEventListener('paste',e=>{const t=e.target;if(!t.dataset?.fig||!(t.dataset.r||t.dataset.s))return;const x=(e.clipboardData?.getData('text')||'').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(x))return;e.preventDefault();
+ const f=S.figs[+t.dataset.fig];let g=x.split('\n').filter(l=>l.trim()).map(l=>l.split('\t').map(c=>c.trim()));
+ const oneCol=g.every(r=>r.length===1);
+ if(oneCol&&t.dataset.r){const c=+t.dataset.c;g.forEach((r,y)=>{const q=+t.dataset.r+y;if(q>39)return;(f.rows[q]??=['']);while(f.rows[q].length<=c)f.rows[q].push('');f.rows[q][c]=r[0]})}
+ else{const hdr=g.length>1&&g[0].slice(1).every(c=>c===''||val(c)===null),n=Math.min(5,Math.max(...g.map(r=>r.length)));
+  if(Math.max(...g.map(r=>r.length))>5)toast('Only the first 4 number columns were used.');
+  if(hdr){const h=g.shift();f.series=Array.from({length:Math.max(1,n-1)},(_,j)=>h[j+1]||'')}else while(f.series.length<n-1)f.series.push('');
+  f.rows=g.slice(0,40).map(r=>r.slice(0,5))}
+ figForm();save();preview()});
+document.addEventListener('change',e=>{if(e.target.dataset.k==='appx'||(e.target.dataset.k||'').startsWith('heads.'))figForm();if(e.target.matches('select,input[type=checkbox]')){save();preview()}});
 
-let logoKey='',newArm=0;
+let logoKey='',newArm=0,figAt=0;
 const blank={res:{name:'',pos:''},sig:{role:'',name:'',pos:''},wp:{act:'',time:'',who:'',out:''},cost:{item:'',qty:'',unit:'',uc:''}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
  if(a==='mode'){S.type=v;fillFields();save();preview()}
  else if(a==='add'){S[v].push({...blank[v]});lists();save();preview();const last=$(v==='sig'?'sigList':v+'List').lastElementChild?.querySelector('input');last?.focus()}
  else if(a==='del'){S[v].splice(+b.dataset.i,1);lists();save();preview()}
+ else if(a==='fig'){const C=S.type==='completed',ph=v==='photo',ap=appxList().findIndex(t=>/photo|picture|documentation/i.test(t));
+  S.figs.push(cleanFig({kind:v,place:ph&&ap>=0?'app:'+ap:C?'results':'context',size:ph?'l':'m',series:v==='bar'?['','']:[''],rows:[['','',''],['','',''],['','','']]}));figForm();save();preview();const c=$('figList').lastElementChild;c.scrollIntoView({block:'nearest'});if(ph){figAt=S.figs.length-1;$('figFile').click()}else c.querySelector('input')?.focus()}
+ else if(a==='phadd'){figAt=+b.dataset.i;$('figFile').click()}
+ else if(['phdel','rowadd','rowdel','coladd','coldel'].includes(a)){const f=S.figs[+b.dataset.i],j=+b.dataset.j;if(a==='phdel')f.imgs.splice(j,1);else if(a==='rowdel')f.rows.splice(j,1);else if(a==='rowadd'){if(f.rows.length<40)f.rows.push([''])}else if(a==='coladd')f.series.push('');else{f.series.pop();f.rows.forEach(r=>r.length=Math.min(r.length,f.series.length+1))}figForm();save();preview()}
+ else if(a==='figdel'){if(!b.dataset.arm&&hasFig(S.figs[+b.dataset.i])){b.dataset.arm='1';b.textContent='Click again to remove';setTimeout(()=>{b.textContent='Remove';delete b.dataset.arm},4000);return}S.figs.splice(+b.dataset.i,1);figForm();save();preview()}
  else if(a==='logo'){logoKey=v;$('logoFile').click()}
  else if(a==='unlogo'){S.hdr[v]='';logos();save();preview()}
  else if(a==='print')doPrint();
- else if(a==='word')saveFile(fname('doc'),wordHTML(),'application/msword','Word file saved. Open it in Word to print or adjust.');
+ else if(a==='word'){toast('Preparing the Word file…');try{const d=await docxBytes();await saveFile(fname('docx'),d,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','Word file saved. Open it in Word, WPS or Google Docs to print or adjust.')}catch(err){console.error(err);toast('The Word file could not be made. Try Print instead.')}}
  else if(a==='backup')saveFile(fname('json').replace(/^(AR Proposal|Completed AR) - /,'Pook Saliksik backup - '),JSON.stringify(S,null,1),'application/json','Backup saved. Use Open backup to continue on any computer.');
  else if(a==='open')$('openFile').click();
  else if(a==='setup'){const{hdr,fmt,heads,sig}=S;saveFile('Pook Saliksik setup - '+((S.hdr.school||S.hdr.division||'School').replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'School')+'.json',JSON.stringify({kind:'setup',v:1,hdr,fmt,heads,sig},null,1),'application/json','Setup saved. Teachers open this file with Open backup to load your school, signatories and format.')}
@@ -573,6 +764,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   newArm=0;b.textContent='Start a new research';Object.assign(S,research());fillFields();save();preview();toast('Cleared. School details and signatories were kept.')}
 });
 $('logoFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.hdr[logoKey]=c.toDataURL('image/png');logos();save();preview()};im.onerror=()=>toast('That image could not be read.');im.src=r.result};r.readAsDataURL(f)});
+const loadImg=src=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(new Error('image'));m.src=src});
+$('figFile').addEventListener('change',async e=>{const fs=[...e.target.files],f=S.figs[figAt];e.target.value='';if(!f)return;let bad=0;
+ for(const x of fs){if(f.imgs.length>=12){toast('Up to 12 photos fit in one figure. Add another figure for the rest.',5000);break}
+  const u=URL.createObjectURL(x);try{const m=await loadImg(u),k=Math.min(1,1100/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);f.imgs.push({src:c.toDataURL('image/jpeg',.74),w:c.width,h:c.height})}catch(err){bad++}finally{URL.revokeObjectURL(u)}}
+ figForm();save();preview();if(bad)toast(bad+' file'+(bad>1?'s':'')+' could not be read. Use JPG or PNG photos.',5000)});
 $('openFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o&&o.kind==='setup'){S=merge({...S,hdr:o.hdr,fmt:o.fmt,heads:o.heads,sig:o.sig});toast('Setup loaded. Your research content was kept.')}else{S=merge(o);toast('Backup opened.')}fillFields();save();preview()}).catch(()=>toast('That file is not a P.O.O.K. Saliksik backup or setup file.'))});
 
 /* ---------- output ---------- */
@@ -589,12 +785,14 @@ function doPrint(){
  if(!framed){const p=PAPER[S.fmt.paper]||PAPER.folio;
   $('docstyle').textContent=docCSS();
   $('printArea').innerHTML=pages('print').map(x=>`<section class="pg">${x}</section>`).join('');
-  $('printStyle').textContent=`#printArea{display:none}@media print{@page{size:${p[0]} ${p[1]};margin:${MG()};@bottom-center{content:counter(page);font-family:"${S.fmt.font}",serif;font-size:11pt}}@page:first{@bottom-center{content:none}}body>*:not(#printArea){display:none!important}html,body{background:#fff!important;margin:0!important}#printArea{display:block!important}#printArea .pg+.pg{break-before:page}}`;
-  setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not available here. Use Word file instead.')}},80);return}
+  $('printStyle').textContent=`#printArea{display:none}@media print{@page{size:${p[0]} ${p[1]};margin:${MG()};@bottom-center{content:counter(page);font-family:"${S.fmt.font}",serif;font-size:11pt}}@page:first{@bottom-center{content:none}}body>*:not(#printArea){display:none!important}html,body{background:#fff!important;margin:0!important;overflow:visible!important}#printArea{display:block!important}#printArea .pg+.pg{break-before:page}}`;
+  Promise.race([Promise.all([...$('printArea').querySelectorAll('img')].map(m=>m.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(()=>{try{window.print()}catch(e){toast('Printing is not available here. Use Word file instead.')}});return}
  saveFile(fname('html'),printHTML(true),'text/html','Print file saved. Open it — the print window appears on its own.')}
 
 /* ---------- sample ---------- */
 function sample(){return{sample:true,
+ figs:[cleanFig({kind:'bar',cap:'Learners per reading level before and after the intervention (n = 12)',place:'results',after:'1',unit:'Number of learners',series:['Pretest','Posttest'],rows:[['Frustration','12','3'],['Instructional','0','9']]}),
+  cleanFig({kind:'line',cap:'Weekly mean WCPM during the ten-week intervention',place:'results',after:'2',unit:'Mean WCPM',series:['Mean WCPM'],rows:[38.4,40.1,43.2,45.0,48.3,50.9,53.6,56.2,59.4,61.7].map((v,i)=>['Week '+(i+1),String(v)])})],
  title:'Reading Buddies with Phonics Cards: Improving the Oral Reading Fluency of Grade 4 Frustration-Level Readers',
  res:[{name:'MARIA L. DELA CRUZ',pos:'Teacher III'},{name:'JOSE R. MANALO',pos:'Teacher I'}],theme:'Teaching and Learning',
  abstract:'This action research looked at whether pairing frustration-level readers with trained Grade 6 reading buddies, using daily phonics card drills, would improve their oral reading fluency. Twelve Grade 4 learners identified as frustration-level readers in the Phil-IRI pretest took part in a ten-week intervention held for 20 minutes after classes. Data were gathered with the Phil-IRI oral reading passages, a words-correct-per-minute (WCPM) record and a short learner reflection sheet. Results showed that the mean WCPM rose from 38.4 to 61.7, and nine of the twelve learners moved up to the instructional level. Learners also reported feeling less shy reading aloud. The study concludes that structured peer reading with phonics cards is a low-cost way to build fluency among struggling readers and recommends its use across Grades 3 to 5.',
